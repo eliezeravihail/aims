@@ -1,0 +1,58 @@
+diff --git a/tests/test_feature_h5.py b/tests/test_feature_h5.py
+new file mode 100644
+index 0000000..3dd41b6
+--- /dev/null
++++ b/tests/test_feature_h5.py
+@@ -0,0 +1,52 @@
++import responses
++
++from .utils import MockEnvironment, http
++
++URL = 'http://example.org/file.bin'
++
++
++def run(*args, show_displays=True):
++    env = MockEnvironment(show_displays=show_displays)
++    return http('--download', URL, *args, env=env)
++
++
++@responses.activate
++def test_result(tmp_path):
++    responses.add(responses.GET, URL, body=b'12345', headers={'Content-Length': '5'})
++    path = tmp_path / 'out.bin'
++    r = run('--output', str(path))
++    assert f'Downloaded 5 bytes to {path} in 0.0 seconds\n' in r.stderr
++    assert path.read_bytes() == b'12345'
++
++
++@responses.activate
++def test_guessed_name(tmp_path, monkeypatch):
++    monkeypatch.chdir(tmp_path)
++    responses.add(responses.GET, URL, body=b'12345')
++    assert 'Downloaded 5 bytes to file.bin in 0.0 seconds\n' in run().stderr
++
++
++@responses.activate
++def test_resumed(tmp_path):
++    responses.add(responses.GET, URL, body=b'45', status=206,
++                  headers={'Content-Length': '2', 'Content-Range': 'bytes 3-4/5'})
++    path = tmp_path / 'out.bin'
++    path.write_bytes(b'123')
++    r = run('--continue', '--output', str(path))
++    assert f'Downloaded 2 bytes to {path} in 0.0 seconds (resumed)\n' in r.stderr
++    assert path.read_bytes() == b'12345'
++
++
++@responses.activate
++def test_resume_refused_by_server(tmp_path):
++    responses.add(responses.GET, URL, body=b'12345', headers={'Content-Length': '5'})
++    path = tmp_path / 'out.bin'
++    path.write_bytes(b'123')
++    r = run('--continue', '--output', str(path))
++    assert f'Downloaded 5 bytes to {path} in 0.0 seconds\n' in r.stderr
++
++
++@responses.activate
++def test_no_displays(tmp_path):
++    responses.add(responses.GET, URL, body=b'12345')
++    assert 'Downloaded' not in run('--output', str(tmp_path / 'o'), show_displays=False).stderr

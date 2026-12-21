@@ -1,0 +1,64 @@
+diff --git a/mkdocs/tests/feature_m1_tests.py b/mkdocs/tests/feature_m1_tests.py
+new file mode 100644
+index 00000000..8b743cc0
+--- /dev/null
++++ b/mkdocs/tests/feature_m1_tests.py
+@@ -0,0 +1,58 @@
++#!/usr/bin/env python
++
++import os
++import unittest
++
++from mkdocs.commands import build
++from mkdocs.plugins import BasePlugin
++from mkdocs.structure.files import File
++from mkdocs.tests.base import load_config, tempdir
++
++
++class FeatureTests(unittest.TestCase):
++    def _build(self, docs_dir, site_dir, **kwargs):
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir, **kwargs)
++        with self.assertLogs('mkdocs', level='INFO') as cm:
++            build.build(cfg, dirty=True)
++        return [r.getMessage() for r in cm.records if 'up to date' in r.getMessage()]
++
++    @tempdir(files={'index.md': 'a', 'b.md': 'b', 'c.md': 'c'})
++    @tempdir()
++    def test_counts(self, site_dir, docs_dir):
++        self.assertEqual(self._build(docs_dir, site_dir), ['0 of 3 pages are already up to date.'])
++        self.assertEqual(self._build(docs_dir, site_dir), ['3 of 3 pages are already up to date.'])
++        later = os.path.getmtime(os.path.join(site_dir, 'b', 'index.html')) + 10
++        os.utime(os.path.join(docs_dir, 'b.md'), (later, later))
++        self.assertEqual(self._build(docs_dir, site_dir), ['2 of 3 pages are already up to date.'])
++
++    @tempdir(files={'index.md': 'a'})
++    @tempdir()
++    def test_equal_times_are_up_to_date(self, site_dir, docs_dir):
++        self._build(docs_dir, site_dir)
++        for path in os.path.join(docs_dir, 'index.md'), os.path.join(site_dir, 'index.html'):
++            os.utime(path, (1000, 1000))
++        self.assertEqual(self._build(docs_dir, site_dir), ['1 of 1 pages are already up to date.'])
++
++    @tempdir(files={'index.md': 'a', 'b.md': 'b'})
++    @tempdir()
++    def test_generated_content_is_never_up_to_date(self, site_dir, docs_dir):
++        class Plugin(BasePlugin):
++            def on_files(self, files, config):
++                files.append(File.generated(config, 'gen.md', content='x'))
++                files.get_file_from_path('b.md').content_string = 'new'
++                return files
++
++        for _ in range(2):
++            cfg = load_config(docs_dir=docs_dir, site_dir=site_dir)
++            cfg.plugins['p'] = Plugin()
++            with self.assertLogs('mkdocs', level='INFO') as cm:
++                build.build(cfg, dirty=True)
++        self.assertIn('INFO:mkdocs.commands.build:1 of 3 pages are already up to date.', cm.output)
++
++    @tempdir(files={'index.md': 'a'})
++    @tempdir()
++    def test_clean_build_says_nothing(self, site_dir, docs_dir):
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir)
++        with self.assertLogs('mkdocs', level='INFO') as cm:
++            build.build(cfg)
++        self.assertNotIn('up to date', ''.join(cm.output))

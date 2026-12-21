@@ -1,0 +1,97 @@
+diff --git a/mkdocs/structure/__init__.py b/mkdocs/structure/__init__.py
+index c99b6575..aff66dc6 100644
+--- a/mkdocs/structure/__init__.py
++++ b/mkdocs/structure/__init__.py
+@@ -8,7 +8,7 @@ if TYPE_CHECKING:
+ 
+ 
+ class StructureItem(metaclass=abc.ABCMeta):
+-    """An item in MkDocs structure - see concrete subclasses Section, Page or Link."""
++    """An item in MkDocs structure - see concrete subclasses Section, Page, Link or Label."""
+ 
+     @abc.abstractmethod
+     def __init__(self):
+@@ -25,6 +25,7 @@ class StructureItem(metaclass=abc.ABCMeta):
+     is_section: bool = False
+     is_page: bool = False
+     is_link: bool = False
++    is_label: bool = False
+ 
+     @property
+     def ancestors(self) -> Iterable[StructureItem]:
+diff --git a/mkdocs/structure/nav.py b/mkdocs/structure/nav.py
+index 21815fe6..0f4a033d 100644
+--- a/mkdocs/structure/nav.py
++++ b/mkdocs/structure/nav.py
+@@ -127,6 +127,27 @@ class Link(StructureItem):
+     """Indicates that the navigation object is a "link" object. Always `True` for link objects."""
+ 
+ 
++class Label(StructureItem):
++    def __init__(self, title: str):
++        self.title = title
++
++    def __repr__(self):
++        name = self.__class__.__name__
++        return f"{name}(title={self.title!r})"
++
++    title: str
++    """The text of the label."""
++
++    children: None = None
++    """Labels do not contain children and the attribute is always `None`."""
++
++    active: bool = False
++    """Labels cannot be "active" and the attribute is always `False`."""
++
++    is_label: bool = True
++    """Indicates that the navigation object is a "label" object. Always `True` for label objects."""
++
++
+ def get_navigation(files: Files, config: MkDocsConfig) -> Navigation:
+     """Build site navigation from config and files."""
+     documentation_pages = files.documentation_pages()
+@@ -201,6 +222,8 @@ def _data_to_navigation(data, files: Files, config: MkDocsConfig):
+             for item in data
+         ]
+     title, path = data if isinstance(data, tuple) else (None, data)
++    if not path:
++        return Label(title)
+     lookup_path = path
+     if (
+         lookup_path.startswith('/')
+diff --git a/mkdocs/themes/mkdocs/base.html b/mkdocs/themes/mkdocs/base.html
+index e8c8c450..c4e7ff86 100644
+--- a/mkdocs/themes/mkdocs/base.html
++++ b/mkdocs/themes/mkdocs/base.html
+@@ -99,6 +99,8 @@
+                                 {%- endfor %}
+                                 </ul>
+                             </li>
++                        {%- elif nav_item.is_label %}
++                            <li class="nav-item"><span class="navbar-text">{{ nav_item.title }}</span></li>
+                         {%- else %}
+                             <li class="nav-item">
+                                 <a href="{{ nav_item.url|url }}" class="nav-link{% if nav_item.active %} active" aria-current="page{% endif %}">{{ nav_item.title }}</a>
+diff --git a/mkdocs/themes/mkdocs/nav-sub.html b/mkdocs/themes/mkdocs/nav-sub.html
+index 09a6f62a..e8ea27f8 100644
+--- a/mkdocs/themes/mkdocs/nav-sub.html
++++ b/mkdocs/themes/mkdocs/nav-sub.html
+@@ -1,4 +1,6 @@
+-{%- if not nav_item.children %}
++{%- if nav_item.is_label %}
++<li><span class="dropdown-item-text">{{ nav_item.title }}</span></li>
++{%- elif not nav_item.children %}
+ <li>
+     <a href="{{ nav_item.url|url }}" class="dropdown-item{% if nav_item.active %} active" aria-current="page{% endif %}">{{ nav_item.title }}</a>
+ </li>
+diff --git a/mkdocs/themes/readthedocs/nav.html b/mkdocs/themes/readthedocs/nav.html
+index c62e3038..81fa153b 100644
+--- a/mkdocs/themes/readthedocs/nav.html
++++ b/mkdocs/themes/readthedocs/nav.html
+@@ -1,4 +1,4 @@
+-<a class="{% if not nav_item.is_link %}reference internal{% endif %}{% if nav_item.active%} current{%endif%}" {% if nav_item == page %}href="#"{% elif nav_item.is_page or nav_item.is_link %}href="{{ nav_item.url|url }}"{% endif %}>{{ nav_item.title }}</a>
++{% if nav_item.is_label %}<span class="nav-label">{{ nav_item.title }}</span>{% else %}<a class="{% if not nav_item.is_link %}reference internal{% endif %}{% if nav_item.active%} current{%endif%}" {% if nav_item == page %}href="#"{% elif nav_item.is_page or nav_item.is_link %}href="{{ nav_item.url|url }}"{% endif %}>{{ nav_item.title }}</a>{% endif %}
+ {%- set navlevel = navlevel + 1 %}
+ {%- if navlevel <= config.theme.navigation_depth
+     and ((nav_item.is_page and nav_item.toc.items

@@ -1,0 +1,48 @@
+diff --git a/httpie/core.py b/httpie/core.py
+index d0c26dc..a5a0a63 100644
+--- a/httpie/core.py
++++ b/httpie/core.py
+@@ -251,13 +251,19 @@ def program(args: argparse.Namespace, env: Environment) -> ExitStatus:
+                 final_response=final_response,
+             )
+             write_stream(stream=download_stream, outfile=download_to, flush=False)
+-            downloader.finish()
++            result = downloader.finish()
+             if downloader.interrupted:
+                 exit_status = ExitStatus.ERROR
+                 env.log_error(
+                     f'Incomplete download: size={downloader.status.total_size};'
+                     f' downloaded={downloader.status.downloaded}'
+                 )
++            elif env.show_displays:
++                resumed = ' (resumed)' if result[3] else ''
++                env.stderr.write(
++                    f'Downloaded {result[1]} bytes to {result[0]}'
++                    f' in {result[2]:.1f} seconds{resumed}\n'
++                )
+         return exit_status
+ 
+     finally:
+diff --git a/httpie/downloads.py b/httpie/downloads.py
+index 9c4b895..a2f05dd 100644
+--- a/httpie/downloads.py
++++ b/httpie/downloads.py
+@@ -259,10 +259,17 @@ class Downloader:
+ 
+         return stream, self._output_file
+ 
+-    def finish(self):
++    def finish(self) -> Tuple[str, int, float, bool]:
++        """Stop the progress display and return what has been downloaded."""
+         assert not self.finished
+         self.finished = True
+         self.status.finished()
++        return (
++            self._output_file.name,
++            self.status.downloaded - self._resumed_from,
++            self.status.time_spent,
++            self._resumed_from > 0,
++        )
+ 
+     def failed(self):
+         self.status.terminate()

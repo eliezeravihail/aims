@@ -1,0 +1,62 @@
+{
+ "1": {
+  "case": "M1",
+  "A": "sound",
+  "B": "flawed"
+ },
+ "2": {
+  "case": "H1",
+  "A": "flawed",
+  "B": "sound"
+ },
+ "3": {
+  "case": "H2",
+  "A": "flawed",
+  "B": "sound"
+ },
+ "4": {
+  "case": "M4",
+  "A": "sound",
+  "B": "flawed"
+ },
+ "5": {
+  "case": "M3",
+  "A": "flawed",
+  "B": "sound"
+ },
+ "6": {
+  "case": "M6",
+  "A": "flawed",
+  "B": "sound"
+ },
+ "7": {
+  "case": "M5",
+  "A": "sound",
+  "B": "flawed"
+ },
+ "8": {
+  "case": "M2",
+  "A": "flawed",
+  "B": "sound"
+ },
+ "9": {
+  "case": "H4",
+  "A": "flawed",
+  "B": "sound"
+ },
+ "10": {
+  "case": "H5",
+  "A": "sound",
+  "B": "flawed"
+ },
+ "11": {
+  "case": "H3",
+  "A": "flawed",
+  "B": "sound"
+ },
+ "12": {
+  "case": "H6",
+  "A": "sound",
+  "B": "flawed"
+ }
+}

@@ -1,0 +1,30 @@
+diff --git a/tests/test_feature_h1.py b/tests/test_feature_h1.py
+new file mode 100644
+index 0000000..9c4a46f
+--- /dev/null
++++ b/tests/test_feature_h1.py
+@@ -0,0 +1,24 @@
++import pytest
++import requests
++
++from httpie.models import HTTPResponse
++from .utils import http
++
++
++@pytest.mark.parametrize('status, outcome', [
++    (100, 'ok'), (200, 'ok'), (299, 'ok'), (300, 'redirect'), (399, 'redirect'),
++    (400, 'client error'), (499, 'client error'), (500, 'server error'),
++    (599, 'server error'), (600, 'ok'),
++])
++def test_outcome(status, outcome):
++    response = requests.Response()
++    response.status_code = status
++    assert HTTPResponse(response).outcome == outcome
++
++
++@pytest.mark.parametrize('status, outcome', [
++    (200, 'ok'), (302, 'redirect'), (404, 'client error'), (503, 'server error'),
++])
++def test_meta_output(httpbin, status, outcome):
++    r = http('--meta', f'{httpbin}/status/{status}')
++    assert f'Outcome: {outcome}' in r

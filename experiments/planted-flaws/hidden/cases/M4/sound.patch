@@ -1,0 +1,81 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..50106605 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -298,6 +298,8 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+         # Run `nav` plugin events.
+         nav = config.plugins.on_nav(nav, config=config, files=files)
+ 
++        log.debug(f"Navigation:\n{nav.outline()}")
++
+         log.debug("Reading markdown pages.")
+         excluded = []
+         for file in files.documentation_pages(inclusion=inclusion):
+diff --git a/mkdocs/structure/__init__.py b/mkdocs/structure/__init__.py
+index c99b6575..1eee9471 100644
+--- a/mkdocs/structure/__init__.py
++++ b/mkdocs/structure/__init__.py
+@@ -32,5 +32,9 @@ class StructureItem(metaclass=abc.ABCMeta):
+             return []
+         return [self.parent, *self.parent.ancestors]
+ 
++    def describe(self) -> str:
++        """Return a one-line description of the item, without its children."""
++        return repr(self)
++
+     def _indent_print(self, depth: int = 0) -> str:
+         return ('    ' * depth) + repr(self)
+diff --git a/mkdocs/structure/nav.py b/mkdocs/structure/nav.py
+index 21815fe6..2800f819 100644
+--- a/mkdocs/structure/nav.py
++++ b/mkdocs/structure/nav.py
+@@ -38,6 +38,15 @@ class Navigation:
+     def __str__(self) -> str:
+         return '\n'.join(item._indent_print() for item in self)
+ 
++    def outline(self) -> str:
++        """Return an indented text tree that describes every item of the navigation."""
++        return '\n'.join(self._outline_lines(self.items))
++
++    def _outline_lines(self, items: list, depth: int = 0) -> Iterator[str]:
++        for item in items:
++            yield '    ' * depth + item.describe()
++            yield from self._outline_lines(item.children or [], depth + 1)
++
+     def __iter__(self) -> Iterator:
+         return iter(self.items)
+ 
+@@ -87,6 +96,9 @@ class Section(StructureItem):
+     is_link: bool = False
+     """Indicates that the navigation object is a "link" object. Always `False` for section objects."""
+ 
++    def describe(self) -> str:
++        return f"{self.title} ({len(self.children)} items)"
++
+     def _indent_print(self, depth: int = 0) -> str:
+         ret = [super()._indent_print(depth)]
+         for item in self.children:
+@@ -126,6 +138,9 @@ class Link(StructureItem):
+     is_link: bool = True
+     """Indicates that the navigation object is a "link" object. Always `True` for link objects."""
+ 
++    def describe(self) -> str:
++        return f"{self.title or self.url} -> {self.url}"
++
+ 
+ def get_navigation(files: Files, config: MkDocsConfig) -> Navigation:
+     """Build site navigation from config and files."""
+diff --git a/mkdocs/structure/pages.py b/mkdocs/structure/pages.py
+index 52f5cb3c..a94bb198 100644
+--- a/mkdocs/structure/pages.py
++++ b/mkdocs/structure/pages.py
+@@ -205,6 +205,9 @@ class Page(StructureItem):
+ 
+         self.edit_url = urljoin(repo_url or '', file_edit_uri)
+ 
++    def describe(self) -> str:
++        return f"{self.file.src_uri} -> {self.file.url}"
++
+     def read_source(self, config: MkDocsConfig) -> None:
+         source = config.plugins.on_page_read_source(page=self, config=config)
+         if source is None:

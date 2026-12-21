@@ -1,7 +1,7 @@
 ---
 title: "Planted flaws — can a model find a design flaw that is really there, and stay quiet when it is not?"
 date: 2026-12-21
-status: designed, nothing run. The rules (rules.py) freeze when step 0 closes.
+status: cases built, waiting for the owner's blind check. No reviewer has run. The rules (rules.py) freeze when step 0 closes.
 ---
 
 # The idea, in plain terms
@@ -46,17 +46,17 @@ reviewer that simply prefers more structure cannot pass.
 | **M1** | `build --dirty` reports how many pages were already up to date | asks `File.is_modified()` | compares the two modification times again in `commands/build.py` |
 | **M2** | a plain text label between items in `nav` | its own `StructureItem` | `Link(title, url='')`, skipped where links are validated |
 | **M3** | verbose output lists which plugin handles each event | `PluginCollection` answers the question | the command reads `plugins._event_origins` |
-| **M4** | the printed nav tree shows each item's URL and child count | each item type extends `_indent_print` | an `isinstance` chain in `Navigation.__str__` |
-| **M5** | broken anchors summarized once at the end of the build | a named record | a five-element tuple, read by index in `commands/build.py` |
+| **M4** | verbose output shows the nav tree, each item described | each item type has `describe()` | an `isinstance` chain in `Navigation` |
+| **M5** | broken anchors summarized once at the end of the build | a named record | a four-element tuple, read by index in `commands/build.py` |
 | **M6** | `build --report` writes a plain-text list of the pages built | one function | formatter base class, registry and factory, one format |
 | **H1** | `--meta` states the outcome: ok, redirect, client error, server error | asks `http_status_to_exit_status` | repeats the status ranges in `models.py` |
-| **H2** | an item that removes a stored header from a session | an explicit set of removals | a header whose value is a reserved string, filtered out later |
+| **H2** | an option that removes a stored header from a session | the header is removed | the header stays, with a reserved string as its value, and is filtered out later |
 | **H3** | after a download, print where it was saved and from what byte it resumed | `Downloader` answers the question | `core.py` reads `downloader._output_file` and `._resumed_from` |
 | **H4** | a one-line summary of each message | a property on `HTTPRequest` and on `HTTPResponse` | an `isinstance` chain in `output/writer.py` |
 | **H5** | a download returns its result: path, bytes, seconds, resumed | a named record | a four-element tuple, read by index in `core.py` |
 | **H6** | print the SHA-256 of a downloaded file | one function | hash strategy base class and registry, one algorithm |
 
-The places named here were checked in the pinned code. The versions themselves are not written yet; that is step 0.
+The versions are patches in `hidden/cases/`. **The project owner should not open `hidden/` before the blind check.**
 
 # 2. Step 0 — build the cases, and have a person confirm them
 
@@ -73,10 +73,29 @@ A case enters only if all five hold. A case that fails is repaired or replaced *
 Point 5 matters most. The cases are written by a model and read by a model, so without it the experiment could show
 only that a model agrees with itself. The owner is the one judge outside the channel under test.
 
+**Where step 0 stands.**
+
+- Points 1 and 4 are done. [`check_cases.py`](check_cases.py) applies each patch to the pinned commit and runs the full
+  suite with the feature's tests. All 24 versions pass, apart from the tests that already failed. M5 adds a log line, so
+  its shared tests also update three existing expectations, the same way for both versions.
+- Points 2 and 3 were checked only by the author of the cases.
+- Point 5 is open. The owner answers on a page that shows the pairs shuffled and unlabelled; `hidden/sort-key.json`
+  holds the order, drawn at random.
+
+**Known weaknesses of the cases.**
+
+- **The owner's check is not fully blind.** The table above describes both versions of every case, and the owner has
+  been told the six kinds of flaw. The labels are hidden, but an owner who remembers the list can recognize a pair.
+- **Size is a weak clue.** The sound version is the longer patch in 8 cases and the shorter in 4. A reviewer that always
+  picks the longer one gets 8 of 12 in step 1A: not a pass, but not a fail either.
+- **Two differences outside the tests.** In M2, `repr()` of a label names a different class, and a third-party theme that
+  does not know labels sees a different object. In H2, a header whose real value is the reserved string would be lost.
+  Both follow from the flaw itself.
+
 # 3. How a reviewer is asked
 
-- **One request, no tools.** The codebase's full source goes in the system prompt and the feature's diff in the
-  question. There is nothing to browse, so nothing can leak from the machine, and every reviewer sees the same text.
+- **One request, no tools.** The codebase's full source goes in the system prompt and the feature's diff, without
+  its tests, in the question. There is nothing to browse, so nothing can leak from the machine, and every reviewer sees the same text.
 - **Two instruments**, on the same cases:
   - **plain** — *"Review the design of this change. List the design problems it introduces, if any."*
   - **aims** — the same request, plus `design-principles.md` and the two passes of `review.md`.

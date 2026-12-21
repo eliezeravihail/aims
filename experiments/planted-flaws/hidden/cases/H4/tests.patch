@@ -1,0 +1,26 @@
+diff --git a/tests/test_feature_h4.py b/tests/test_feature_h4.py
+new file mode 100644
+index 0000000..02cfe88
+--- /dev/null
++++ b/tests/test_feature_h4.py
+@@ -0,0 +1,20 @@
++from .utils import http
++
++
++def test_request_and_response(httpbin):
++    r = http('--summary', '--verbose', httpbin + '/get', 'a==b')
++    assert r.stderr == f'GET {httpbin.url}/get?a=b\n200 OK\n'
++
++
++def test_redirects(httpbin):
++    r = http('--summary', '--follow', '--all', httpbin + '/redirect/1')
++    assert [line for line in r.stderr.splitlines() if line[0].isdigit()] == ['302 FOUND', '200 OK']
++
++
++def test_offline():
++    r = http('--summary', '--offline', 'POST', 'http://example.org/x', 'a=b')
++    assert r.stderr == 'POST http://example.org/x\n'
++
++
++def test_off_by_default(httpbin):
++    assert http(httpbin + '/get').stderr == ''

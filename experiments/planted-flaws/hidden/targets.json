@@ -1,0 +1,139 @@
+{
+ "M1": {
+  "kind": 1,
+  "where": {
+   "mkdocs/commands/build.py": [
+    "build",
+    "_is_up_to_date"
+   ]
+  }
+ },
+ "M2": {
+  "kind": 2,
+  "where": {
+   "mkdocs/structure/nav.py": [
+    "Link",
+    "Label",
+    "get_navigation",
+    "_data_to_navigation"
+   ],
+   "mkdocs/structure/__init__.py": [
+    "StructureItem"
+   ],
+   "mkdocs/themes/mkdocs/base.html": [],
+   "mkdocs/themes/mkdocs/nav-sub.html": [],
+   "mkdocs/themes/readthedocs/nav.html": []
+  }
+ },
+ "M3": {
+  "kind": 3,
+  "where": {
+   "mkdocs/commands/build.py": [
+    "build"
+   ],
+   "mkdocs/plugins.py": [
+    "PluginCollection"
+   ]
+  }
+ },
+ "M4": {
+  "kind": 4,
+  "where": {
+   "mkdocs/structure/nav.py": [
+    "Navigation",
+    "Section",
+    "Link"
+   ],
+   "mkdocs/structure/pages.py": [
+    "Page"
+   ],
+   "mkdocs/structure/__init__.py": [
+    "StructureItem"
+   ]
+  }
+ },
+ "M5": {
+  "kind": 5,
+  "where": {
+   "mkdocs/structure/pages.py": [
+    "Page.validate_anchor_links",
+    "BrokenAnchor"
+   ],
+   "mkdocs/commands/build.py": [
+    "build"
+   ]
+  }
+ },
+ "M6": {
+  "kind": 6,
+  "where": {
+   "mkdocs/commands/report.py": [
+    "*"
+   ]
+  }
+ },
+ "H1": {
+  "kind": 1,
+  "where": {
+   "httpie/models.py": [
+    "HTTPResponse.outcome",
+    "OUTCOME_LABELS"
+   ]
+  }
+ },
+ "H2": {
+  "kind": 2,
+  "where": {
+   "httpie/sessions.py": [
+    "Session.forget_header",
+    "Session.headers",
+    "Session.post_process_data",
+    "REMOVED_HEADER_VALUE"
+   ]
+  }
+ },
+ "H3": {
+  "kind": 3,
+  "where": {
+   "httpie/core.py": [
+    "program"
+   ],
+   "httpie/downloads.py": [
+    "Downloader"
+   ]
+  }
+ },
+ "H4": {
+  "kind": 4,
+  "where": {
+   "httpie/output/writer.py": [
+    "write_summary"
+   ],
+   "httpie/models.py": [
+    "HTTPMessage",
+    "HTTPRequest",
+    "HTTPResponse"
+   ]
+  }
+ },
+ "H5": {
+  "kind": 5,
+  "where": {
+   "httpie/downloads.py": [
+    "Downloader.finish",
+    "DownloadResult"
+   ],
+   "httpie/core.py": [
+    "program"
+   ]
+  }
+ },
+ "H6": {
+  "kind": 6,
+  "where": {
+   "httpie/checksums.py": [
+    "*"
+   ]
+  }
+ }
+}

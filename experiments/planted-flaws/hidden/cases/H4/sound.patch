@@ -1,0 +1,134 @@
+diff --git a/httpie/cli/definition.py b/httpie/cli/definition.py
+index 843b29c..d15b271 100644
+--- a/httpie/cli/definition.py
++++ b/httpie/cli/definition.py
+@@ -493,6 +493,17 @@ output_options.add_argument(
+ 
+     """,
+ )
++output_options.add_argument(
++    '--summary',
++    default=False,
++    action='store_true',
++    short_help='Print a one-line summary of each message to stderr.',
++    help="""
++    Print a one-line summary of each message to stderr: the method and URL of a
++    request, the status of a response.
++
++    """,
++)
+ output_options.add_argument(
+     '--history-print',
+     '-P',
+diff --git a/httpie/core.py b/httpie/core.py
+index d0c26dc..79bcc3c 100644
+--- a/httpie/core.py
++++ b/httpie/core.py
+@@ -20,7 +20,9 @@ from .models import (
+     OutputOptions
+ )
+ from .output.models import ProcessingOptions
+-from .output.writer import write_message, write_stream, write_raw_data, MESSAGE_SEPARATOR_BYTES
++from .output.writer import (
++    write_message, write_stream, write_summary, write_raw_data, MESSAGE_SEPARATOR_BYTES
++)
+ from .plugins.registry import plugin_manager
+ from .status import ExitStatus, http_status_to_exit_status
+ from .utils import unwrap_context
+@@ -231,6 +233,8 @@ def program(args: argparse.Namespace, env: Environment) -> ExitStatus:
+                     exit_status = http_status_to_exit_status(http_status=message.status_code, follow=args.follow)
+                     if exit_status != ExitStatus.SUCCESS and (not env.stdout_isatty or args.quiet == 1):
+                         env.log_error(f'HTTP {message.raw.status} {message.raw.reason}', level=LogLevel.WARNING)
++            if args.summary:
++                write_summary(message, env)
+             write_message(
+                 requests_message=message,
+                 env=env,
+diff --git a/httpie/models.py b/httpie/models.py
+index a0a68c8..bf83f93 100644
+--- a/httpie/models.py
++++ b/httpie/models.py
+@@ -44,6 +44,11 @@ class HTTPMessage:
+         """Return metadata about the current message."""
+         raise NotImplementedError
+ 
++    @property
++    def summary(self) -> str:
++        """Return a one-line summary of the message."""
++        raise NotImplementedError
++
+     @cached_property
+     def encoding(self) -> str:
+         ct, params = parse_content_type_header(self.content_type)
+@@ -100,6 +105,10 @@ class HTTPResponse(HTTPMessage):
+             for key, value in data.items()
+         )
+ 
++    @property
++    def summary(self) -> str:
++        return f'{self._orig.status_code} {self._orig.reason}'
++
+     @property
+     def version(self) -> str:
+         """
+@@ -160,6 +169,10 @@ class HTTPRequest(HTTPMessage):
+         headers = '\r\n'.join(headers).strip()
+         return headers
+ 
++    @property
++    def summary(self) -> str:
++        return f'{self._orig.method} {self._orig.url}'
++
+     @property
+     def body(self):
+         body = self._orig.body
+diff --git a/httpie/output/writer.py b/httpie/output/writer.py
+index 4a2949b..7013e49 100644
+--- a/httpie/output/writer.py
++++ b/httpie/output/writer.py
+@@ -11,6 +11,7 @@ from ..models import (
+     RequestsMessage,
+     RequestsMessageKind,
+     OutputOptions,
++    infer_requests_message_kind,
+ )
+ from .models import ProcessingOptions
+ from .processing import Conversion, Formatting
+@@ -23,6 +24,11 @@ from ..utils import parse_content_type_header
+ MESSAGE_SEPARATOR = '\n\n'
+ MESSAGE_SEPARATOR_BYTES = MESSAGE_SEPARATOR.encode()
+ 
++MESSAGE_TYPES = {
++    RequestsMessageKind.REQUEST: HTTPRequest,
++    RequestsMessageKind.RESPONSE: HTTPResponse,
++}
++
+ 
+ def write_message(
+     requests_message: RequestsMessage,
+@@ -58,6 +64,13 @@ def write_message(
+             raise
+ 
+ 
++def write_summary(requests_message: RequestsMessage, env: Environment):
++    """Write a one-line summary of the message to `stderr`."""
++    kind = infer_requests_message_kind(requests_message)
++    msg = MESSAGE_TYPES[kind](requests_message)
++    env.stderr.write(msg.summary + '\n')
++
++
+ def write_stream(
+     stream: BaseStream,
+     outfile: Union[IO, TextIO],
+@@ -126,10 +139,7 @@ def build_output_stream_for_message(
+     processing_options: ProcessingOptions,
+     extra_stream_kwargs: Optional[Dict[str, Any]] = None
+ ):
+-    message_type = {
+-        RequestsMessageKind.REQUEST: HTTPRequest,
+-        RequestsMessageKind.RESPONSE: HTTPResponse,
+-    }[output_options.kind]
++    message_type = MESSAGE_TYPES[output_options.kind]
+     stream_class, stream_kwargs = get_stream_type_and_kwargs(
+         env=env,
+         processing_options=processing_options,

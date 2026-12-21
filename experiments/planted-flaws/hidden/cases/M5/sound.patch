@@ -1,0 +1,84 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..35b96e2a 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -339,9 +339,19 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+             )
+ 
+         log_level = config.validation.links.anchors
++        broken_anchors = []
+         for file in doc_files:
+             assert file.page is not None
+-            file.page.validate_anchor_links(files=files, log_level=log_level)
++            broken_anchors += file.page.validate_anchor_links(files=files, log_level=log_level)
++        if broken_anchors and log_level >= logging.INFO:
++            sources = {broken.source for broken in broken_anchors}
++            log.info(
++                f"{len(broken_anchors)} broken anchor links in {len(sources)} pages:\n  - "
++                + "\n  - ".join(
++                    f"{broken.source}: '{broken.link}' (no '#{broken.anchor}' in {broken.target})"
++                    for broken in broken_anchors
++                )
++            )
+ 
+         # Run `post_build` plugin events.
+         config.plugins.on_post_build(config=config)
+diff --git a/mkdocs/structure/pages.py b/mkdocs/structure/pages.py
+index 52f5cb3c..b5445b29 100644
+--- a/mkdocs/structure/pages.py
++++ b/mkdocs/structure/pages.py
+@@ -4,7 +4,7 @@ import enum
+ import logging
+ import posixpath
+ import warnings
+-from typing import TYPE_CHECKING, Any, Callable, Iterator, MutableMapping, Sequence
++from typing import TYPE_CHECKING, Any, Callable, Iterator, MutableMapping, NamedTuple, Sequence
+ from urllib.parse import unquote as urlunquote
+ from urllib.parse import urljoin, urlsplit, urlunsplit
+ 
+@@ -32,6 +32,15 @@ if TYPE_CHECKING:
+ log = logging.getLogger(__name__)
+ 
+ 
++class BrokenAnchor(NamedTuple):
++    """A link to an anchor that does not exist in the page it points to."""
++
++    source: str
++    link: str
++    target: str
++    anchor: str
++
++
+ class Page(StructureItem):
+     def __init__(self, title: str | None, file: File, config: MkDocsConfig) -> None:
+         file.page = self
+@@ -301,9 +310,11 @@ class Page(StructureItem):
+     Populated after `.render()`. Populated only if `validation: {anchors: info}` (or greater) is set.
+     """
+ 
+-    def validate_anchor_links(self, *, files: Files, log_level: int) -> None:
++    def validate_anchor_links(self, *, files: Files, log_level: int) -> list[BrokenAnchor]:
++        """Log every link to an anchor that does not exist, and return those links."""
++        broken: list[BrokenAnchor] = []
+         if not self.links_to_anchors:
+-            return
++            return broken
+         for to_file, links in self.links_to_anchors.items():
+             for anchor, original_link in links.items():
+                 page = to_file.page
+@@ -324,6 +335,15 @@ class Page(StructureItem):
+                     log_level,
+                     f"Doc file '{self.file.src_uri}' contains a link '{original_link}', but {problem}.{context}",
+                 )
++                broken.append(
++                    BrokenAnchor(
++                        source=self.file.src_uri,
++                        link=original_link,
++                        target=to_file.src_uri,
++                        anchor=anchor,
++                    )
++                )
++        return broken
+ 
+ 
+ class _ExtractAnchorsTreeprocessor(markdown.treeprocessors.Treeprocessor):
