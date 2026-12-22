@@ -24,14 +24,16 @@ Someone who chose A or B at random on ten pairs would agree on eight or more 5.5
 
 **What this shows.**
 
-- In M1 and M3 the owner preferred a version the textbooks call flawed. For M1, repeating a rule in a named helper read as
-  safer; for M3, reaching into a private field cost less than one more method. The literature settles the principle,
-  not every instance of it.
+- **It measured a general impression, not a verdict on the planted decision.** The owner explained afterwards that they
+  read unfamiliar code without tracing details, and judged whether it looked tidy, readable and free of oddities. In M3
+  they had not noticed the access to a private field; they did not weigh it and accept it.
+- So a rejection here does not show that the flaw is not one, and an agreement does not show that the owner saw the
+  flaw. Point 5 of step 0 is weaker than `DESIGN.md` assumed, for the eight pairs that are in as well.
 - All four rejected pairs are on mkdocs; all six httpie pairs are in.
 - H4 is in with a condition: the owner prefers its sound version as part of a larger system, and would prefer the other
   in a small separate piece. M6 likewise: its extra layer would be legitimate if it matched the rest of the system.
-- **The check selects.** What remains are pairs where one person and the literature agree. The results will hold for
-  such pairs only.
+- **The check selects**, and by first impression: what remains are pairs whose sound version also looks better at a glance.
+  That makes them easier than flaws in general.
 
 # Round 2
 
