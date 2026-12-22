@@ -1,0 +1,35 @@
+diff --git a/mkdocs/tests/feature_m7_tests.py b/mkdocs/tests/feature_m7_tests.py
+new file mode 100644
+index 00000000..4160954a
+--- /dev/null
++++ b/mkdocs/tests/feature_m7_tests.py
+@@ -0,0 +1,29 @@
++#!/usr/bin/env python
++
++import unittest
++
++from mkdocs.commands import build
++from mkdocs.tests.base import load_config, tempdir
++
++
++class FeatureTests(unittest.TestCase):
++    def _logs(self, cfg, text):
++        with self.assertLogs('mkdocs', level='DEBUG') as cm:
++            build.build(cfg)
++        return [r.getMessage() for r in cm.records if text in r.getMessage()]
++
++    @tempdir(files={'index.md': 'a'})
++    @tempdir()
++    def test_error_pages(self, site_dir, docs_dir):
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir)
++        cfg.theme.static_templates = {'404.html', '500.htm', 'x404.html', '40.html', '404.html.txt'}
++        self.assertEqual(
++            self._logs(cfg, 'Error pages'), ['Error pages of the theme: 404.html, 500.htm']
++        )
++
++    @tempdir(files={'index.md': 'a'})
++    @tempdir()
++    def test_no_error_pages(self, site_dir, docs_dir):
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir)
++        cfg.theme.static_templates = {'sitemap.xml'}
++        self.assertEqual(self._logs(cfg, 'Error pages'), ['Error pages of the theme: none'])

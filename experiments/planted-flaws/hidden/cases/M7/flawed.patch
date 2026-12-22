@@ -1,0 +1,31 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..9fb6b5a3 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -3,6 +3,7 @@ from __future__ import annotations
+ import gzip
+ import logging
+ import os
++import re
+ import time
+ from typing import TYPE_CHECKING, Sequence
+ from urllib.parse import urljoin, urlsplit
+@@ -25,6 +26,8 @@ if TYPE_CHECKING:
+ 
+ log = logging.getLogger(__name__)
+ 
++_ERROR_PAGE_RE = re.compile(r'^\d{3}\.html?$')
++
+ 
+ def get_context(
+     nav: Navigation,
+@@ -324,6 +327,9 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+         log.debug("Copying static assets.")
+         files.copy_static_files(dirty=dirty, inclusion=inclusion)
+ 
++        error_pages = sorted(name for name in config.theme.static_templates if _ERROR_PAGE_RE.match(name))
++        log.debug(f"Error pages of the theme: {', '.join(error_pages) or 'none'}")
++
+         for template in config.theme.static_templates:
+             _build_theme_template(template, env, files, config, nav)
+ 

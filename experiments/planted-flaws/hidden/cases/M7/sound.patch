@@ -1,0 +1,14 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..1ac43fb2 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -324,6 +324,9 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+         log.debug("Copying static assets.")
+         files.copy_static_files(dirty=dirty, inclusion=inclusion)
+ 
++        error_pages = sorted(name for name in config.theme.static_templates if utils.is_error_template(name))
++        log.debug(f"Error pages of the theme: {', '.join(error_pages) or 'none'}")
++
+         for template in config.theme.static_templates:
+             _build_theme_template(template, env, files, config, nav)
+ 

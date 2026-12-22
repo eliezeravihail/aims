@@ -1,0 +1,24 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..f771c516 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -4,6 +4,7 @@ import gzip
+ import logging
+ import os
+ import time
++from pathlib import PurePath
+ from typing import TYPE_CHECKING, Sequence
+ from urllib.parse import urljoin, urlsplit
+ 
+@@ -293,6 +294,11 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+         # If plugins have added files but haven't set their inclusion level, calculate it again.
+         set_exclusions(files, config)
+ 
++        for path in config.extra_css:
++            url = urlsplit(path)
++            if not url.scheme and not url.netloc and PurePath(url.path).as_posix() not in files._src_uris:
++                log.debug(f"The file '{path}' of 'extra_css' does not exist.")
++
+         nav = get_navigation(files, config)
+ 
+         # Run `nav` plugin events.

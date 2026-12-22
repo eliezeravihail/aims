@@ -1,0 +1,22 @@
+{
+ "13": {
+  "case": "M10",
+  "A": "sound",
+  "B": "flawed"
+ },
+ "14": {
+  "case": "M7",
+  "A": "flawed",
+  "B": "sound"
+ },
+ "15": {
+  "case": "M8",
+  "A": "sound",
+  "B": "flawed"
+ },
+ "16": {
+  "case": "M9",
+  "A": "sound",
+  "B": "flawed"
+ }
+}

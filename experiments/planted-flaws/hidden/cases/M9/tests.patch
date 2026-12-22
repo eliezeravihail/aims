@@ -1,0 +1,26 @@
+diff --git a/mkdocs/tests/feature_m9_tests.py b/mkdocs/tests/feature_m9_tests.py
+new file mode 100644
+index 00000000..fac00066
+--- /dev/null
++++ b/mkdocs/tests/feature_m9_tests.py
+@@ -0,0 +1,20 @@
++#!/usr/bin/env python
++
++import unittest
++
++from mkdocs.structure.nav import Link, Navigation, Section
++from mkdocs.tests.base import load_config, tempdir
++
++
++class FeatureTests(unittest.TestCase):
++    def test_tree(self):
++        items = [Section('A', [Section('B', []), Link('C', 'https://c')]), Section('D', [])]
++        self.assertEqual(
++            str(Navigation(items, [])).splitlines(),
++            [
++                "Section(title='A')",
++                "    Section(title='B') (empty)",
++                "    Link(title='C', url='https://c')",
++                "Section(title='D') (empty)",
++            ],
++        )

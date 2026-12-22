@@ -1,0 +1,35 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..a80fb608 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -350,6 +350,9 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+             msg = ', '.join(f'{v} {k.lower()}s' for k, v in counts)
+             raise Abort(f'Aborted with {msg} in strict mode!')
+ 
++        usage = utils.get_directory_usage(config.site_dir)
++        log.debug(f"The site has {usage[0]} files, {usage[1]} bytes in total")
++
+         log.info(f'Documentation built in {time.monotonic() - start:.2f} seconds')
+ 
+     except Exception as e:
+diff --git a/mkdocs/utils/__init__.py b/mkdocs/utils/__init__.py
+index b53d37e2..47503c11 100644
+--- a/mkdocs/utils/__init__.py
++++ b/mkdocs/utils/__init__.py
+@@ -131,6 +131,16 @@ def write_file(content: bytes, output_path: str) -> None:
+         f.write(content)
+ 
+ 
++def get_directory_usage(directory: str) -> tuple[int, int]:
++    """Return how many files a directory contains, at any depth, and their total size."""
++    sizes = [
++        os.path.getsize(os.path.join(root, name))
++        for root, _, names in os.walk(directory)
++        for name in names
++    ]
++    return len(sizes), sum(sizes)
++
++
+ def clean_directory(directory: str) -> None:
+     """Remove the content of a directory recursively but not the directory itself."""
+     if not os.path.exists(directory):

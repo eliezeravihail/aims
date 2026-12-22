@@ -1,0 +1,13 @@
+diff --git a/mkdocs/structure/nav.py b/mkdocs/structure/nav.py
+index 21815fe6..7734b97b 100644
+--- a/mkdocs/structure/nav.py
++++ b/mkdocs/structure/nav.py
+@@ -88,7 +88,7 @@ class Section(StructureItem):
+     """Indicates that the navigation object is a "link" object. Always `False` for section objects."""
+ 
+     def _indent_print(self, depth: int = 0) -> str:
+-        ret = [super()._indent_print(depth)]
++        ret = [super()._indent_print(depth) + ('' if self.children else ' (empty)')]
+         for item in self.children:
+             ret.append(item._indent_print(depth + 1))
+         return '\n'.join(ret)

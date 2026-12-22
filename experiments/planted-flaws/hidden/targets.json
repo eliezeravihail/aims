@@ -1,13 +1,4 @@
 {
- "M1": {
-  "kind": 1,
-  "where": {
-   "mkdocs/commands/build.py": [
-    "build",
-    "_is_up_to_date"
-   ]
-  }
- },
  "M2": {
   "kind": 2,
   "where": {
@@ -23,45 +14,6 @@
    "mkdocs/themes/mkdocs/base.html": [],
    "mkdocs/themes/mkdocs/nav-sub.html": [],
    "mkdocs/themes/readthedocs/nav.html": []
-  }
- },
- "M3": {
-  "kind": 3,
-  "where": {
-   "mkdocs/commands/build.py": [
-    "build"
-   ],
-   "mkdocs/plugins.py": [
-    "PluginCollection"
-   ]
-  }
- },
- "M4": {
-  "kind": 4,
-  "where": {
-   "mkdocs/structure/nav.py": [
-    "Navigation",
-    "Section",
-    "Link"
-   ],
-   "mkdocs/structure/pages.py": [
-    "Page"
-   ],
-   "mkdocs/structure/__init__.py": [
-    "StructureItem"
-   ]
-  }
- },
- "M5": {
-  "kind": 5,
-  "where": {
-   "mkdocs/structure/pages.py": [
-    "Page.validate_anchor_links",
-    "BrokenAnchor"
-   ],
-   "mkdocs/commands/build.py": [
-    "build"
-   ]
   }
  },
  "M6": {
@@ -133,6 +85,46 @@
   "where": {
    "httpie/checksums.py": [
     "*"
+   ]
+  }
+ },
+ "M7": {
+  "kind": 1,
+  "where": {
+   "mkdocs/commands/build.py": [
+    "build",
+    "_ERROR_PAGE_RE"
+   ]
+  }
+ },
+ "M8": {
+  "kind": 3,
+  "where": {
+   "mkdocs/commands/build.py": [
+    "build"
+   ]
+  }
+ },
+ "M9": {
+  "kind": 4,
+  "where": {
+   "mkdocs/structure/__init__.py": [
+    "StructureItem._indent_print"
+   ],
+   "mkdocs/structure/nav.py": [
+    "Section._indent_print"
+   ]
+  }
+ },
+ "M10": {
+  "kind": 5,
+  "where": {
+   "mkdocs/utils/__init__.py": [
+    "get_directory_usage",
+    "DirectoryUsage"
+   ],
+   "mkdocs/commands/build.py": [
+    "build"
    ]
   }
  }
