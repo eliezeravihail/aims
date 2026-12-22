@@ -3,7 +3,7 @@
 **Status: open; designed, not yet run.** This chapter records a problem that the aims experiments ran into and
 could not get around, and states it as a research question in its own right. It is kept for continuation.
 
-The experiment that runs it is designed in [`../planted-flaws/`](../planted-flaws/DESIGN.md).
+An experiment for it was designed in [`../planted-flaws/`](../planted-flaws/DESIGN.md), and superseded before it ran.
 
 ## 1. The problem
 

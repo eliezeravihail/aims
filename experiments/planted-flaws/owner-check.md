@@ -1,7 +1,7 @@
 ---
 title: "planted-flaws step 0: the owner's blind check"
 date: 2026-12-22
-status: round 1 closed, round 2 open
+status: round 1 closed, round 2 dropped
 ---
 
 # Round 1
@@ -35,8 +35,10 @@ Someone who chose A or B at random on ten pairs would agree on eight or more 5.5
 - **The check selects**, and by first impression: what remains are pairs whose sound version also looks better at a glance.
   That makes them easier than flaws in general.
 
-# Round 2
+# Round 2 — dropped
 
-M7 to M10 replace the four, one for each kind of flaw that lost its mkdocs case. They are shorter, and each keeps one difference. The owner is
-not told what they are; `hidden/sort-key-2.json` holds the order. **There is no third round.** A pair rejected now is
-dropped, and the thresholds are recomputed for the number of cases left, before any reviewer runs.
+M7 to M10 replace the four, one for each kind of flaw that lost its mkdocs case. They were ready to be shown blind, but
+the owner said there is no need to go through examples when the rules themselves can be asked about, and gave the first:
+knowing another object's private member is always forbidden, unless there is no other way at all.
+
+So M7 to M10 were confirmed by nobody, and whether any pair is a clean instance of its rule remains the author's claim.

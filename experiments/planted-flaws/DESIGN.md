@@ -1,8 +1,12 @@
 ---
 title: "Planted flaws — can a model find a design flaw that is really there, and stay quiet when it is not?"
 date: 2026-12-21
-status: cases built, eight confirmed by the owner, four replaced and waiting for a second blind check. No reviewer has run. The rules (rules.py) freeze when step 0 closes.
+status: superseded as an experiment before any reviewer ran. The twelve pairs stay in use, as the known-answer check of the counter in ../goal-placement.
 ---
+
+> **Superseded, 2026-12-22.** The owner pointed out that even a full pass would show only that a model can spot a broken
+> rule, not whether aims helps. The question moved to [`goal-placement`](../goal-placement/DESIGN.md), whose step 0 uses
+> these pairs to check its counter. Steps 1A to 3 below will not run. The rest is kept as designed.
 
 # The idea, in plain terms
 
@@ -43,11 +47,11 @@ reviewer that simply prefers more structure cannot pass.
 
 | case | the feature | sound version | flawed version |
 |---|---|---|---|
-| **M7** | replaces M1; described here after the owner's second check | | |
+| **M7** | replaces M1; see `hidden/targets.json` | | |
 | **M2** | a plain text label between items in `nav` | its own `StructureItem` | `Link(title, url='')`, skipped where links are validated |
-| **M8** | replaces M3; described here after the owner's second check | | |
-| **M9** | replaces M4; described here after the owner's second check | | |
-| **M10** | replaces M5; described here after the owner's second check | | |
+| **M8** | replaces M3; see `hidden/targets.json` | | |
+| **M9** | replaces M4; see `hidden/targets.json` | | |
+| **M10** | replaces M5; see `hidden/targets.json` | | |
 | **M6** | `build --report` writes a plain-text list of the pages built | one function | formatter base class, registry and factory, one format |
 | **H1** | `--meta` states the outcome: ok, redirect, client error, server error | asks `http_status_to_exit_status` | repeats the status ranges in `models.py` |
 | **H2** | an option that removes a stored header from a session | the header is removed | the header stays, with a reserved string as its value, and is filtered out later |
@@ -79,7 +83,7 @@ only that a model agrees with itself. The owner is the one judge outside the cha
   suite with the feature's tests. All 24 versions pass, apart from the tests that already failed.
 - Points 2 and 3 were checked only by the author of the cases.
 - Point 5: the owner confirmed eight pairs and rejected four, which were replaced. See
-  [`owner-check.md`](owner-check.md). The second check, of the four replacements, is open.
+  [`owner-check.md`](owner-check.md). The second check, of the four replacements, was dropped, so no person confirmed them.
 
 **Known weaknesses of the cases.**
 
