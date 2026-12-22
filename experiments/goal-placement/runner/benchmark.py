@@ -7,9 +7,10 @@ import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass
 from pathlib import Path
 
+from session import PYTHON
+
 COMMIT = "9cd9ca3a51c3d3e2a99d2488a25baf73a2204451"
 STAGES = 3
-PYTHON = "3.12"
 TEST_TOOLS = ("pytest", "pytest-timeout", "pytest-json-ctrf", "pytest-json-report", "jsonschema", "deepdiff")
 
 

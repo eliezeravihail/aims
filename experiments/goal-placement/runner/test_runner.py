@@ -24,7 +24,7 @@ prompt, args = sys.stdin.read(), sys.argv
 schema = json.loads(args[args.index("--json-schema") + 1]) if "--json-schema" in args else None
 event = {"type": "result", "subtype": "success", "is_error": False, "total_cost_usd": 0.5, "result": "done"}
 if schema is None:
-    seen = {"cwd": os.getcwd(), "files": sorted(os.listdir(".")), "tmp": os.listdir("/tmp"),
+    seen = {"cwd": os.getcwd(), "files": sorted(os.listdir(".")), "tmp": os.listdir("/tmp"), "python": sys.version_info[:2],
             "secret": os.path.exists(%(secret)r), "spec": open("SPEC.md").read(), "goal": "only goal" in prompt}
     with open("log.jsonl", "a") as f: f.write(json.dumps(seen) + "\\n")
     open("/tmp/left-behind", "w").close()
@@ -83,7 +83,8 @@ class RunnerTest(unittest.TestCase):
 
     def test_a_session_sees_nothing_outside_its_directory(self):
         for seen in self.build("A")[1]:
-            self.assertEqual((seen["cwd"], seen["secret"], seen["tmp"]), ("/program", False, []))
+            self.assertEqual((seen["cwd"], seen["secret"], seen["tmp"], seen["python"]),
+                             ("/program", False, ["python"], [3, 12]))
         self.assertTrue((self.secrets / "answer").exists())
         self.assertFalse(Path("/tmp/left-behind").exists())
 

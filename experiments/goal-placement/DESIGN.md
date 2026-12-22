@@ -1,7 +1,7 @@
 ---
 title: "Goal placement — the same clean-code rules, attached to the task, as the goal before it, or as the goal after it"
 date: 2026-12-22
-status: designed, and the runner is built. No model session has run. Every paid step waits for the owner's approval.
+status: designed; the runner is built and tried on a tiny program. No experiment session has run. Every paid step waits for the owner's approval.
 ---
 
 # The question
@@ -66,7 +66,7 @@ in large functions), lines of code, and cost per arm.
 
 # Step 0 — is there anything to measure, and can we count it?
 
-All three must hold. Otherwise the main run does not happen, and that is the result.
+They run in this order, so that the cheapest can end it. All three must hold. Otherwise the main run does not happen, and that is the result.
 
 1. **The counter is right where the answer is known.** It runs on the twelve pairs of
    [`planted-flaws`](../planted-flaws/DESIGN.md). It must name the planted flaw in at least 9 of 12 flawed versions, and
@@ -110,6 +110,10 @@ So it finds a large effect and can miss a moderate one. That is deliberate: the 
 worth a whole tool, and "neither" means *no large effect seen*, not *no effect*.
 
 # Cost
+
+The sessions run on the owner's subscription, not on an API key. The amounts are list prices, a measure of how much of
+the subscription's allowance is used. On this account use beyond the allowance is switched off: a run stops there, and
+continues when it renews.
 
 From published runs of this benchmark by [the same developer](https://github.com/carver/unslop-code), on its two
 *Medium* tasks: about $3.8 per stage for a strong model and $1.4 for a cheaper one, for one session. We assume two
@@ -158,9 +162,11 @@ command, and no Docker.
   `pwd_manager` passes about 95%, varying by a point or so between runs. That moves an arm's mean by far less than the
   five points of the guard.
 
-**Not checked:** a real session. The names of the fields in the `claude` command's output are taken from its
-documentation and earlier use. `run.py smoke` tests them on a tiny program, and comes before step 0; a limit of $15 is
-enough: a building session starts only while its $10 cap still fits, and the whole should cost a few dollars.
+**Tried with real sessions, 2026-12-22** (`run.py smoke`, about $0.6 for two tries). A three-stage toy program was built
+by arm A and counted: no violations. A small file with two deliberate violations was counted too: both were found by the
+two finders, merged to one entry each and confirmed, and nothing else was reported. This shows that the machinery works,
+not that the counter is good. The first try led to two fixes: sessions now get a fresh Python 3.12 rather than the
+machine's own version, and the effort level is stated (`medium`) rather than inherited.
 
 The benchmark's own measures (`scb-check`) are not wired in. They decide nothing, and can be run later on the saved
 programs.

@@ -1,7 +1,7 @@
 """Runs the goal-placement experiment. Nothing is paid for without --max-usd, the amount the owner approved.
 
     python3 run.py tests    --benchmark B                     hidden tests on the reference solutions; free
-    python3 run.py smoke    --out O --max-usd N               one tiny program through arm A and the counter
+    python3 run.py smoke    --out O --max-usd N               a tiny program through arm A, and the counter
     python3 run.py planted  --out O --max-usd N --hosts H     step 0, point 1
     python3 run.py trial    --out O --max-usd N --benchmark B --strong M --cheap M     step 0, points 2 and 3
     python3 run.py main     --out O --max-usd N --benchmark B --model M [--first-half]
@@ -28,6 +28,25 @@ HERE = Path(__file__).resolve()
 REPOSITORY = HERE.parents[3]
 REPEATS_WITHIN = 0.25           # two counts of one program may differ by this share of the larger
 REPEATS_NEEDED = 3              # of the 4 trial programs
+FLAWED = '''"""Prices."""
+from decimal import Decimal
+
+
+def with_tax(price):
+    return price * Decimal("1.17")
+
+
+def invoice_total(prices):
+    return sum(price * Decimal("1.17") for price in prices)
+
+
+def read_price(path):
+    try:
+        with open(path) as f:
+            return Decimal(f.read())
+    except Exception:
+        return Decimal(-1)
+'''                          # breaks rules 1 and 9, so that smoke also reaches the merger and the checker
 ROOM = 5                        # mean confirmed violations that leave something to improve
 
 
@@ -54,7 +73,12 @@ def run_smoke(options):
 
     runner = make_runner(options)
     program = arms.build(runner, Toy(), Task("toy", "toy"), arms.ARMS["A"], options.model, options.out / "smoke")
-    print(f"the counter confirmed {len(count_anonymously(runner, options, {'smoke': program}, 1)['smoke'][0])} violations")
+    flawed = options.out / "flawed"
+    flawed.mkdir(exist_ok=True)
+    (flawed / "shop.py").write_text(FLAWED)
+    counts = count_anonymously(runner, options, {"built": program, "flawed": flawed}, rounds=1)
+    for name, (claims,) in counts.items():
+        print(f"{name}: {len(claims)} confirmed", *(claim.describe() for claim in claims), sep="\n  ")
 
 
 def run_planted(options):

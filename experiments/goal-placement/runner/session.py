@@ -8,6 +8,8 @@ from pathlib import Path
 
 PROGRAM_DIR = Path("/program")      # every session sees its directory here, so no path tells it which arm it is
 SCRATCH = Path("/tmp")              # empty for every session, so that none reads what another left there
+PYTHON = "3.12"
+EFFORT = "medium"                   # stated, so that it is not inherited from whoever starts the runner
 TIMEOUT_SECONDS = 2 * 60 * 60
 WRITE_TOOLS = ("Bash", "Read", "Write", "Edit", "Glob", "Grep")
 READ_TOOLS = ("Read", "Glob", "Grep")
@@ -67,7 +69,7 @@ class Runner:
     def _execute(self, request, directory):
         PROGRAM_DIR.mkdir(exist_ok=True)
         command = [self._claude, "-p", "--safe-mode", "--strict-mcp-config", "--no-session-persistence",
-                   "--output-format", "stream-json", "--verbose", "--model", request.model,
+                   "--output-format", "stream-json", "--verbose", "--model", request.model, "--effort", EFFORT,
                    "--max-budget-usd", str(request.cap_usd), "--permission-mode", "acceptEdits",
                    "--tools", ",".join(request.tools), "--allowedTools", ",".join(request.tools)]
         if request.schema:
@@ -75,6 +77,8 @@ class Runner:
         # The mounts exist only inside this one process tree. The program is mounted before its parents are hidden.
         steps = [f"mount --bind {shlex.quote(str(directory.resolve()))} {PROGRAM_DIR}"]
         steps += [f"mount -t tmpfs none {shlex.quote(str(path))}" for path in self._hidden]
+        environment = SCRATCH / "python"        # new and empty for each session
+        steps += [f"uv venv -q --seed --python {PYTHON} {environment}", f"export PATH={environment}/bin:$PATH"]
         steps += [f"cd {PROGRAM_DIR}", f"exec {shlex.join(command)}"]
         try:
             done = subprocess.run(["unshare", "-m", "sh", "-c", " && ".join(steps)], input=request.prompt,
