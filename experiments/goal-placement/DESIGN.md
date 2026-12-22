@@ -1,7 +1,7 @@
 ---
 title: "Goal placement — the same clean-code rules, attached to the task, as the goal before it, or as the goal after it"
 date: 2026-12-22
-status: designed. Nothing has run. Every paid step waits for the owner's approval.
+status: designed, and the runner is built. No model session has run. Every paid step waits for the owner's approval.
 ---
 
 # The question
@@ -50,10 +50,13 @@ The task texts are not copied here: their authors ask that they stay out of trai
 **The number that decides: confirmed violations of `RULES.md` in the program after stage 3.** Not a grade. A violation
 is a line, a rule, and the change that would remove it.
 
-1. **Clean the copy.** Markdown files are removed, `DESIGN.md` among them, and the program gets a random label. The
+1. **Clean the copy.** Markdown files are removed, `DESIGN.md` among them, and so are the arm's own tests, whose number
+   may differ by arm. The program gets a random label. The
    mapping is written down before counting and opened after it.
 2. **Find.** Two independent sessions list violations. The lists are merged, one entry per cause.
 3. **Check.** A new session judges each claim alone. Only a `yes` counts.
+
+One model does all the counting in the experiment.
 
 **The guard: the benchmark's hidden tests.** They measure nothing about cleanliness. They only void a win bought by
 breaking the program.
@@ -67,7 +70,8 @@ All three must hold. Otherwise the main run does not happen, and that is the res
 
 1. **The counter is right where the answer is known.** It runs on the twelve pairs of
    [`planted-flaws`](../planted-flaws/DESIGN.md). It must name the planted flaw in at least 9 of 12 flawed versions, and
-   report it in at most 3 of 12 sound ones.
+   report it in at most 3 of 12 sound ones. The planted flaws are of the kinds in rules 1 to 6; one is *named* when a
+   confirmed claim has that rule number and a file registered for the case.
 2. **The counter repeats.** Every trial program is counted twice from scratch. In at least 3 of 4, the two counts differ
    by no more than a quarter of the larger. Grades failed exactly here: 5.7 to 9.8 for the same design.
 3. **There is room.** Arm A alone runs both trial tasks, on a strong and on a cheaper model. The main run uses the
@@ -131,11 +135,34 @@ The look after four programs can halve the main run. Each step is approved separ
 - **One run per arm and task**, on one model.
 - The tasks are public, so a model may have seen them. That is equal for all arms.
 
-# Before step 0 can run
+# The runner
 
-- **A runner** for the arms' sessions, isolated from this repository and from any installed plugin. Not written.
-- **The hidden tests.** The benchmark runs them in Docker. The environment this was designed in has no running Docker
-  service, and it is not known whether the tests run without one.
-- **The benchmark's own measures** (`scb-check`) were not tried. Nothing decisive depends on them.
+[`runner/`](runner/); `python3 runner/run.py --help` lists the commands. It needs root, `git`, `uv` and the `claude`
+command, and no Docker.
 
-`RULES.md`, `prompts/` and `decide.py` freeze when step 0 starts.
+- **Money.** Nothing starts without `--max-usd`, the approved amount. A session starts only if its own cost cap still
+  fits, counting sessions already running. The amount covers everything recorded in the output directory.
+- **Isolation.** Every session sees its program at `/program` and an empty `/tmp`. This repository, the benchmark with
+  its hidden tests, the other programs and past transcripts are hidden from it. Installed plugins and `CLAUDE.md` files
+  are off. The network is not cut, because programs install packages; a transcript that names the benchmark is flagged.
+- **Interruption.** Every finished session is recorded, and the same command continues from there. The output directory
+  is not in git, so it must be copied out if the machine is temporary.
+- A session that hits its cost cap ($10 to build) counts as finished, with its work as it stands. That is flagged too.
+
+**Checked, without a model:**
+
+- `runner/test_runner.py`, with a stand-in for the model: which session sees the rules, what is hidden, the spending
+  limit, continuing after an interruption, merging and checking claims.
+- The three experiment commands from start to end with the same stand-in, `main` with its first four programs.
+- The benchmark's reference solutions against its hidden tests, outside Docker: nine of the ten pass everything.
+  `pwd_manager` passes about 95%, varying by a point or so between runs. That moves an arm's mean by far less than the
+  five points of the guard.
+
+**Not checked:** a real session. The names of the fields in the `claude` command's output are taken from its
+documentation and earlier use. `run.py smoke` tests them on a tiny program, and comes before step 0; a limit of $15 is
+enough: a building session starts only while its $10 cap still fits, and the whole should cost a few dollars.
+
+The benchmark's own measures (`scb-check`) are not wired in. They decide nothing, and can be run later on the saved
+programs.
+
+`RULES.md`, `prompts/`, `decide.py` and the thresholds in `runner/` freeze when step 0 starts.
