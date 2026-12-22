@@ -130,6 +130,10 @@ class RunnerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             counter._one_per_group([claim, claim], [[0]])
 
+    def test_a_file_has_one_name(self):
+        names = {counter.Claim(f, 1, 1, "p", "c").file for f in ("a/b.py", "./a/b.py", "/program/a/b.py")}
+        self.assertEqual(names, {"a/b.py"})
+
     def test_all_wording_is_found(self):
         for arm in arms.ARMS.values():
             self.assertEqual(set(prompts.load(arm.wording)), {"Session 1", "Session 2"})

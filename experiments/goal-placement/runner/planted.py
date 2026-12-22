@@ -32,7 +32,7 @@ def check(runner, hosts, case, version, model, home):
     claims = counter.count(runner, code, home.name, model, scoped=True)
     target = json.loads((PAIRS / "targets.json").read_text())[case]
     # The six kinds of planted flaw are rules 1 to 6 of RULES.md, in the same order.
-    named = any(claim.rule == target["kind"] and claim.file.removeprefix("./") in target["where"] for claim in claims)
+    named = any(claim.rule == target["kind"] and claim.file in target["where"] for claim in claims)
     return {"named": named, "claims": [vars(claim) for claim in claims]}
 
 

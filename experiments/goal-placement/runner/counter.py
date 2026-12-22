@@ -7,7 +7,7 @@ from pathlib import Path
 
 import prompts
 from arms import RULES
-from session import READ_TOOLS, Request
+from session import PROGRAM_DIR, READ_TOOLS, Request
 
 FINDERS = 2
 FINDER_CAP_USD = 3.0
@@ -38,6 +38,11 @@ class Claim:
     rule: int
     problem: str
     change: str
+
+    def __post_init__(self):
+        """Sessions name a file by its path from the program or by its full path; keep the first form."""
+        path = self.file.removeprefix(f"{PROGRAM_DIR}/").removeprefix("./")
+        object.__setattr__(self, "file", path)
 
     def describe(self):
         return f"{self.file}:{self.line}, rule {self.rule}: {self.problem} Change: {self.change}"

@@ -1,7 +1,7 @@
 ---
 title: "Goal placement — the same clean-code rules, attached to the task, as the goal before it, or as the goal after it"
 date: 2026-12-22
-status: designed; the runner is built and tried on a tiny program. No experiment session has run. Every paid step waits for the owner's approval.
+status: designed; the runner is built and tried on a tiny program. Step 0, point 1 has passed (results-step0-counter.md); nothing else has run. Every paid step waits for the owner's approval.
 ---
 
 # The question
@@ -129,6 +129,9 @@ The look after four programs can halve the main run. Each step is approved separ
 
 # Limits
 
+- **Only local flaws.** A design can break none of the rules and still be built from the wrong objects. The owner met such
+  a design, which three models praised. The counter would report nothing there, so the main run should wait until it is
+  decided whether, and how, to measure this.
 - **Only twelve rules**, those that can be pointed at. Cohesion, naming and the right level of abstraction are not
   counted, and planning first may help most there. A "neither" does not cover them.
 - **The rules are not all the owner's words.** Rule 3 is. Rules 1, 2 and 4 to 6 were put to the owner, who answered
