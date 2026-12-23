@@ -85,7 +85,8 @@ objects can own every rule once, have clean layers, and pass both of them. It al
    id", "only a record" or "only a view" is a **missing thing**.
 3. **Each object in the design: what is it?** Finish "it is a …" in one sentence without code words, and point
    to the thing on the list, or to the outside system or caller it connects. If the honest sentence is "it
-   handles / manages / checks …", it is **no thing**.
+   handles / manages / checks …", it is **no thing**. If it is "the … of" another object and nothing more, it is a
+   property of that one, listed as an object by mistake.
 4. **Place the objects in levels and list every link: down, sideways or up.** Say each one as a sentence about
    the problem. Every link up, every sideways link that the object above could have made unnecessary, every link
    with no sentence, and every stop that only passes the call on is a **tangled relation**. Give the three

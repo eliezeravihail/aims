@@ -42,6 +42,9 @@ cure it; the first two items of §0 are about exactly this.
   - **Object that is no thing:** a topic's list of operations (`OrderOperations`, `BookingManager`), a rule given a
     class of its own, a layer's pass-through, or a bag of "everything as it is now" handed to whoever decides.
     Renaming it to a noun changes nothing: judge by what it holds and does, not by its name.
+  - **A property is not a thing.** What is only said *of* something, and has no life apart from it, is an attribute of
+    that thing: a project's status light, an order's total. Its type may be a small value, but it does not appear beside
+    its holder among the objects, and the holder works it out.
   - **What may exist without being a thing of the problem:** the connection to something outside (storage, a
     vendor, a screen) and the entrance that serves an outside caller, as long as neither decides anything; a
     value; and an activity that truly belongs to no single thing, when the design says why none can own it.
