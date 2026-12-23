@@ -56,9 +56,14 @@ cure it; the first two items of §0 are about exactly this.
     involves both is done by the one above that holds both. Each sideways link states why that is not possible.
   - **Up: never.** An object does not know who holds or uses it, by type, by identifier or by a call. If something
     above must hear of a change, the object returns it or announces it without knowing who listens.
+  - **Work flows through the levels' interfaces.** Each level offers the one above it an interface, and that is the
+    only way in: nobody reaches past it to an object inside, or skips it to a level further down. A piece of work
+    goes down through the interfaces and its result comes back the same way, with as few steps as possible between
+    objects inside a level. A long path from peer to peer means the level above is not doing its part.
   - Levels are levels **of real things**. Layers of operations that all call downwards keep this rule and fail the
     first one.
-  - **Tangled:** a link upwards; a sideways link with no stated need; two objects that call each other; a link no sentence about the problem explains; one step that
+  - **Tangled:** a link upwards; a sideways link with no stated need; a call that goes around a
+    level's interface; two objects that call each other; a link no sentence about the problem explains; one step that
     crosses several objects which only pass it on; one object that everything goes through; a step that happens
     "afterwards" with no object doing it.
   - **Hiding links is not removing them.** Moving them into a layer or a coordinator that knows everybody makes

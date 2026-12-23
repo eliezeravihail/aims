@@ -93,7 +93,8 @@ objects can own every rule once, have clean layers, and pass both of them. It al
 5. **Write each level's vocabulary**, from the names, parameters and results of its operations. A word that
    belongs to a level below is **detail heard above its level**; a level with no word of its own **adds nothing**.
 6. **Walk one scenario from start to end.** At every step name the object that does it and the object that
-   may refuse it. A step nobody does, or a refusal that comes later than it could, is a finding, and usually
+   may refuse it, and mark whether the step goes through a level's interface or moves between peers inside one. A
+   step around an interface, or a run of steps from peer to peer, is a **tangled relation**. A step nobody does, or a refusal that comes later than it could, is a finding, and usually
    points at the thing that is missing.
 
 Report counts, each with its citation: missing things, objects that are no thing, tangled relations, details
