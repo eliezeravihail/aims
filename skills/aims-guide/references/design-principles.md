@@ -39,7 +39,7 @@ cure it; the first two items of §0 are about exactly this.
   a …", to someone who knows the problem and not the code.
   - **Missing thing:** the description keeps talking about it, but in the design it is only an identifier, a
     record others act on, or a view.
-  - **Object that is no thing:** a topic's list of operations (`OrderActions`, `BookingService`), a rule given a
+  - **Object that is no thing:** a topic's list of operations (`OrderOperations`, `BookingManager`), a rule given a
     class of its own, a layer's pass-through, or a bag of "everything as it is now" handed to whoever decides.
     Renaming it to a noun changes nothing: judge by what it holds and does, not by its name.
   - **What may exist without being a thing of the problem:** the connection to something outside (storage, a
@@ -48,7 +48,7 @@ cure it; the first two items of §0 are about exactly this.
   - A program about a computation has things too: a document, a token, a schedule. A small function that
     transforms one of them needs no class around it.
 - **The relations are the problem's relations, and they are few** *(precondition)*. Each link between two objects
-  is a sentence that is true of the things themselves ("a review is of one submission"). An object asks its own
+  is a sentence that is true of the things themselves ("a payment settles one invoice"). An object asks its own
   neighbours, in one direction, and the whole can be drawn and followed without a legend.
   - **Tangled:** two objects that call each other; a link no sentence about the problem explains; one step that
     crosses several objects which only pass it on; one object that everything goes through; a step that happens
@@ -145,7 +145,7 @@ cure it; the first two items of §0 are about exactly this.
   case in that one owner; a parallel "special-case" path bolted on beside the normal one silently creates a
   second owner (a cleanup buffer enforced once inside the occupancy model — not again as a separate trailing
   filter). **The owner is the thing the rule is about** (§0), never an object made up to hold the rule: "a
-  task cannot be reviewed by whoever did it" is the task's to enforce, not a `ReviewPolicy`'s.
+  shipped order cannot be cancelled" is the order's to enforce, not a `CancellationPolicy`'s.
 
 ## 6. Coupling, cohesion & dependencies
 
