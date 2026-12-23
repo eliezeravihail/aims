@@ -48,9 +48,17 @@ cure it; the first two items of §0 are about exactly this.
   - A program about a computation has things too: a document, a token, a schedule. A small function that
     transforms one of them needs no class around it.
 - **The relations are the problem's relations, and they are few** *(precondition)*. Each link between two objects
-  is a sentence that is true of the things themselves ("a payment settles one invoice"). An object asks its own
-  neighbours, in one direction, and the whole can be drawn and followed without a legend.
-  - **Tangled:** two objects that call each other; a link no sentence about the problem explains; one step that
+  is a sentence that is true of the things themselves ("a payment settles one invoice"). An object
+  knows as little as it can, and the whole can be drawn and followed without a legend.
+  - **Down: the normal link.** The objects stand in levels, the whole above its parts (an order above its lines), and
+    an object does its work by using what is directly below it.
+  - **Sideways: only when it cannot be done otherwise.** Two objects of one level usually do not know each other; what
+    involves both is done by the one above that holds both. Each sideways link states why that is not possible.
+  - **Up: never.** An object does not know who holds or uses it, by type, by identifier or by a call. If something
+    above must hear of a change, the object returns it or announces it without knowing who listens.
+  - Levels are levels **of real things**. Layers of operations that all call downwards keep this rule and fail the
+    first one.
+  - **Tangled:** a link upwards; a sideways link with no stated need; two objects that call each other; a link no sentence about the problem explains; one step that
     crosses several objects which only pass it on; one object that everything goes through; a step that happens
     "afterwards" with no object doing it.
   - **Hiding links is not removing them.** Moving them into a layer or a coordinator that knows everybody makes

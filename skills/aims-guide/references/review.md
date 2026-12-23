@@ -86,8 +86,10 @@ objects can own every rule once, have clean layers, and pass both of them. It al
 3. **Each object in the design: what is it?** Finish "it is a …" in one sentence without code words, and point
    to the thing on the list, or to the outside system or caller it connects. If the honest sentence is "it
    handles / manages / checks …", it is **no thing**.
-4. **Each link between two objects: say it as a sentence about the problem.** No sentence, both directions, or
-   a stop that only passes the call on: a **tangled relation**.
+4. **Place the objects in levels and list every link: down, sideways or up.** Say each one as a sentence about
+   the problem. Every link up, every sideways link that the object above could have made unnecessary, every link
+   with no sentence, and every stop that only passes the call on is a **tangled relation**. Give the three
+   counts even when nothing is wrong; a reviewer who does not count links does not notice the tangle.
 5. **Walk one scenario from start to end.** At every step name the object that does it and the object that
    may refuse it. A step nobody does, or a refusal that comes later than it could, is a finding, and usually
    points at the thing that is missing.
