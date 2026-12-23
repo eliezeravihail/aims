@@ -30,12 +30,23 @@ control. Old rules: at most once on each bad design.
   than the structure redone, since most of the other objects are real things. None said that the relations are tangled.
 - **Control: not condemned.** The new rules do not simply reject everything.
 
+# Then: the same product designed again, with the new rules
+
+A session that saw neither earlier design got the requirements and the rules, now with `0028` to `0030`, and went through one
+review and one revision (about $3). **The owner, who had rejected both earlier designs, judged this one clean.** Its objects
+are the product's own things; it has no link upwards and four sideways, each with its reason.
+
+- The model that ran this trial had told the owner first that the central object is too large (37 operations, some only
+  passing on). The owner still called the design clean, so no rule was added for it.
+- This is one design, judged once, knowing how it was made. The earlier two came from another session and another prompt, so the
+  rules are not the only difference. No design was made with the old rules and this prompt to compare.
+
 # Limits
 
 - **The rules were written after seeing these two designs.** Finding the fault here is the least they should do; it does not
   show that they find it in a design nobody had seen.
 - One product, one control and one model. Reviewers may recognise the control's textbook origin.
 - Every reviewer opened the design before reading the method, so none listed the things first, as the pass asks.
-- This is about reviewing. Whether a Worker given these rules designs better is still untested.
+- The table is about reviewing only. The review was not run again with `0028` to `0030`.
 
 The product's material belongs to its owner and is not kept here, so this run cannot be repeated from the repository.
