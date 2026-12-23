@@ -90,12 +90,14 @@ objects can own every rule once, have clean layers, and pass both of them. It al
    the problem. Every link up, every sideways link that the object above could have made unnecessary, every link
    with no sentence, and every stop that only passes the call on is a **tangled relation**. Give the three
    counts even when nothing is wrong; a reviewer who does not count links does not notice the tangle.
-5. **Walk one scenario from start to end.** At every step name the object that does it and the object that
+5. **Write each level's vocabulary**, from the names, parameters and results of its operations. A word that
+   belongs to a level below is **detail heard above its level**; a level with no word of its own **adds nothing**.
+6. **Walk one scenario from start to end.** At every step name the object that does it and the object that
    may refuse it. A step nobody does, or a refusal that comes later than it could, is a finding, and usually
    points at the thing that is missing.
 
-Report counts, each with its citation: missing things, objects that are no thing, tangled relations, steps with
-no doer. If most objects fail, do not send back a list of repairs. The direction is to start again from the
+Report counts, each with its citation: missing things, objects that are no thing, tangled relations, details
+heard above their level, steps with no doer. If most objects fail, do not send back a list of repairs. The direction is to start again from the
 list of things, because splitting, merging or layering the wrong objects leaves them wrong.
 
 ## The subtractive pass (run this on every returned design)

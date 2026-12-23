@@ -63,6 +63,17 @@ cure it; the first two items of §0 are about exactly this.
     "afterwards" with no object doing it.
   - **Hiding links is not removing them.** Moving them into a layer or a coordinator that knows everybody makes
     the drawing tidy and the relations worse. When the links are tangled, suspect the objects first.
+- **Each level speaks its own language.** A level has one vocabulary: the things it holds and what is said about
+  them there. At the level of a house one speaks of doors and windows; the colour of the aluminium and the grain of
+  the wood belong to the door and the window, and are not heard above them. Names, parameters, return values and
+  errors all keep to it.
+  - **Detail heard above its level:** an operation, a parameter or a result that names what a lower level is made of
+    (a house asked for its frame's alloy; a project that speaks of terminal keystrokes).
+  - **Mixed level:** one interface where some operations speak of the whole and others of a part's inside.
+  - **Level that adds nothing:** it repeats the words of the level below. Either it has something of its own to say,
+    or it should not be there.
+  - A detail someone above must decide goes down in that level's words ("a door for a wet room"), and the level below
+    turns it into its own.
 - **Encapsulation behind an exposed interface — the primary discipline.** A module exposes an interface
   outward and hides its internals, so it is maintained and changed independently without breaking its
   callers. Build in **small, well-bounded parts** — what keeps a design tractable to write, review, and
@@ -101,7 +112,7 @@ cure it; the first two items of §0 are about exactly this.
 
 - **Do one thing** — a function has a single, well-defined job.
 - **Single level of abstraction (SLAP)** — a function mixes only one altitude; high-level steps don't sit
-  beside low-level detail.
+  beside low-level detail. (§0 asks the same of whole levels of objects.)
 - **Command–Query Separation** — a function either changes state or returns a value, not both.
 - **Few parameters, no flag arguments** — long lists and boolean flags signal a function doing too much.
 - **Guard clauses over deep nesting** — return early; keep nesting and cyclomatic complexity low.

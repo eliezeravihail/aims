@@ -44,7 +44,8 @@ boundary; one place that enforces this rule — expressed as an outcome, leaving
 START FROM THE THINGS (a design objective; before any interface, layer or module)
 Read the behavior below and list the things it is about: what each one is, what it knows, what it does,
 and which others it must know. Your objects are those things (design-principles.md §0). Then place them in
-levels: each uses what is below it, knows a peer only when there is no other way, and never knows what is above it. Do not start from
+levels: each uses what is below it, knows a peer only when there is no other way, and never knows what is above it.
+Each level speaks only of its own things, never of what those below it are made of. Do not start from
 the operations, the rules or the layers. Return the list with the design, and say for every object which
 thing it is, or which outside system or caller it connects.
 
