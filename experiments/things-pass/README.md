@@ -33,12 +33,12 @@ control. Old rules: at most once on each bad design.
 # Then: the same product designed again, with the new rules
 
 A session that saw neither earlier design got the requirements and the rules, now with `0028` to `0030`, and went through one
-review and one revision (about $3). **The owner, who had rejected both earlier designs, judged this one clean.** Its objects
-are the product's own things; it has no link upwards and four sideways, each with its reason.
+review and one revision (about $3). Its objects are the product's own things; it has no link upwards and four sideways,
+each with its reason. **The owner's judgment is pending**: a first "clean" was withdrawn as given without being clear
+which design was meant.
 
-- The model that ran this trial had told the owner first that the central object is too large (37 operations, some only
-  passing on). The owner still called the design clean, so no rule was added for it.
-- This is one design, judged once, knowing how it was made. The earlier two came from another session and another prompt, so the
+- The model that ran this trial thinks the central object is too large (37 operations, some only passing on).
+- This is one design, and the owner knows how it was made. The earlier two came from another session and another prompt, so the
   rules are not the only difference. No design was made with the old rules and this prompt to compare.
 
 # Limits
