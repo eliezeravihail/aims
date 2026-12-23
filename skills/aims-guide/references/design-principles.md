@@ -15,7 +15,8 @@ cited sub-check; `measurement.md` turns the results into a number. The scoring r
 **correctness class** from here — it does not redefine it:
 
 - **Preconditions** (a violation makes the code *wrong*, not merely less clean, and caps the result
-  hardest): all of §1; §5's one-owner-per-rule and the module-seam rules of §0 and §5; §11
+  hardest): §0's two object rules (the objects are the problem's things, their relations are the problem's
+  relations); all of §1; §5's one-owner-per-rule and the module-seam rules of §0 and §5; §11
   concurrency-safety under real concurrency; §14 where a trust boundary exists.
 - **Conditional** (scored only where the product states the need): §13 (performance), §14 (security).
 - **Code-leaning** (N/A on a pure design document): §12 (testability), the runtime items of §11.
@@ -24,11 +25,36 @@ cited sub-check; `measurement.md` turns the results into a number. The scoring r
 **What it guards hardest against:** the dominant failure of unguided generation is *too little structure* —
 flat code, inline literals, primitive obsession, anemic bags, unowned rules, modules reaching into each
 other. Over-engineering is a lighter, secondary fault. When unsure, the graver risk is too little structure.
+A design can also have plenty of structure and be built **from the wrong objects**: tidy layers, one owner per
+rule, and nothing in it that the problem is about. That is not over-engineering and more structure does not
+cure it; the first two items of §0 are about exactly this.
 
 ---
 
 ## 0. Foundational principles (they dominate the rest)
 
+- **The objects are the things the problem is about** *(precondition)*. List the things in the problem's own
+  description: what each one is, what it knows, what it does. Those are the objects. Each central thing is an
+  object that holds its state and does its own work, and each object can be said in one plain sentence, "it is
+  a …", to someone who knows the problem and not the code.
+  - **Missing thing:** the description keeps talking about it, but in the design it is only an identifier, a
+    record others act on, or a view.
+  - **Object that is no thing:** a topic's list of operations (`OrderActions`, `BookingService`), a rule given a
+    class of its own, a layer's pass-through, or a bag of "everything as it is now" handed to whoever decides.
+    Renaming it to a noun changes nothing: judge by what it holds and does, not by its name.
+  - **What may exist without being a thing of the problem:** the connection to something outside (storage, a
+    vendor, a screen) and the entrance that serves an outside caller, as long as neither decides anything; a
+    value; and an activity that truly belongs to no single thing, when the design says why none can own it.
+  - A program about a computation has things too: a document, a token, a schedule. A small function that
+    transforms one of them needs no class around it.
+- **The relations are the problem's relations, and they are few** *(precondition)*. Each link between two objects
+  is a sentence that is true of the things themselves ("a review is of one submission"). An object asks its own
+  neighbours, in one direction, and the whole can be drawn and followed without a legend.
+  - **Tangled:** two objects that call each other; a link no sentence about the problem explains; one step that
+    crosses several objects which only pass it on; one object that everything goes through; a step that happens
+    "afterwards" with no object doing it.
+  - **Hiding links is not removing them.** Moving them into a layer or a coordinator that knows everybody makes
+    the drawing tidy and the relations worse. When the links are tangled, suspect the objects first.
 - **Encapsulation behind an exposed interface — the primary discipline.** A module exposes an interface
   outward and hides its internals, so it is maintained and changed independently without breaking its
   callers. Build in **small, well-bounded parts** — what keeps a design tractable to write, review, and
@@ -118,7 +144,8 @@ other. Over-engineering is a lighter, secondary fault. When unsure, the graver r
   the intended paths funnel through one place). When a rule **gains a case under a change**, absorb the new
   case in that one owner; a parallel "special-case" path bolted on beside the normal one silently creates a
   second owner (a cleanup buffer enforced once inside the occupancy model — not again as a separate trailing
-  filter).
+  filter). **The owner is the thing the rule is about** (§0), never an object made up to hold the rule: "a
+  task cannot be reviewed by whoever did it" is the task's to enforce, not a `ReviewPolicy`'s.
 
 ## 6. Coupling, cohesion & dependencies
 
@@ -223,6 +250,6 @@ other. Over-engineering is a lighter, secondary fault. When unsure, the graver r
 Programmer (DRY, orthogonality, Law of Demeter); Refactoring — Fowler (the smell catalogue, anemic model,
 primitive obsession); Design Patterns — GoF (pattern selection, composition over inheritance); SOLID and
 Clean Architecture — Martin (SRP/OCP/LSP/ISP/DIP, the component principles, layering, ports & adapters);
-Domain-Driven Design — Evans (value objects, published language / shared kernel); Design by Contract —
+Domain-Driven Design — Evans (the model speaks the problem's language, value objects, published language / shared kernel); Design by Contract —
 Meyer; ISO/IEC 25010 (functional correctness, performance, security as separate qualities); OWASP (secure
 coding).*

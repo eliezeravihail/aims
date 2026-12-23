@@ -40,8 +40,8 @@ bare name is too diffuse a target) with the pointed pulls it subsumes:
    minimize moving parts; hunt smells; keep the dependency diet lean.
 2. **Correct encapsulation** — information hiding done right: Tell-Don't-Ask boundaries, no
    implementation type leaking across a public seam, every stated rule owned and enforced in exactly
-   one place. Pointed pull: verifiability by construction — one enforced, unforgeable owner per rule;
-   no seam leaks.
+   one place, by the thing the rule is about. Pointed pull: verifiability by construction — one enforced,
+   unforgeable owner per rule, never an object made up to hold one; no seam leaks.
 3. **Correct genericity** — the abstraction level calibrated from both ends
    (`references/design-principles.md` §5): generic enough to be complete for its consumers (the
    floor), no more specific than every producer can honestly supply (the ceiling); no decorative

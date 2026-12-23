@@ -59,12 +59,14 @@ Two kinds, both first-class:
      user* → root `goals.md`;
   2. **the foundational substrate** — language, core framework, foundational dependencies, seed core
      interfaces; **asked of the user** (step 1), never guessed → root `base-dependencies.md`;
-  3. **a buildable architecture** — module skeleton and concrete signatures *in the chosen language*; you
+  3. **a buildable architecture** — first the things the product is about, what each knows and does and how
+     they relate (`references/design-principles.md` §0); from them the module skeleton and concrete signatures *in the chosen language*; you
      frame and measure buildability, the Worker designs the internals → root `architecture.md` + ADRs.
 
   These are the content a first design must reach, not three gates; a small product may reach all three
   in one pass. **A design that stops at abstract boundaries — no language, no stack, no skeleton — is not
-  met.** That is principles, not a plan, and it is the classic way a design objective fails.
+  met.** That is principles, not a plan, and it is the classic way a design objective fails. So does one built from
+  operations, rules and layers with the product's own things missing, however tidy it looks.
 - **An implementation objective** — implement this capability, conforming to the design already agreed.
   Because the design was reached and judged first, the implementation fills an already-sound shape. The
   deliverable is working, tested code.
@@ -282,7 +284,8 @@ If the Worker finds the objective rests on a false assumption, it stops and retu
 Use `references/review.md`; escalate to `references/review-panel.md` for work that carries an invariant,
 crosses the codebase, or is otherwise high-stakes. **Apply the lens for the objective's Kind:**
 
-- **design** — is the structure right, and is it **buildable**? For a first design: language, core
+- **design** — is it built from the problem's own things (list them yourself *before* opening the design; the
+  things pass, `references/review.md`), is the structure right, and is it **buildable**? For a first design: language, core
   framework, foundational deps, module skeleton and concrete signatures all pinned. Abstract boundaries
   alone are **not met**.
 - **implementation** — correctness and conformance to the agreed design.

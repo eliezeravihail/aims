@@ -7,7 +7,7 @@ choice — never a verdict that forces compliance.
 **There is one measurement instrument: the assessment form** (`references/measurement.md`) — one row per
 chapter §0–§14 (its items are the sub-checks), each scored 0–10, every deduction cited. The in-loop review,
 `/aims-review`, and any comparison of designs all fill this same form; they differ only in the projection
-shown. The subtractive and concept-fit passes below are how you fill §7 and §4 — passes *within* the form,
+shown. The things, subtractive and concept-fit passes below are how you fill §0, §7 and §4 — passes *within* the form,
 not a separate measurement.
 
 ## A design gets one mandatory revise round — measure, return findings, revise
@@ -18,8 +18,8 @@ lever the experiments measured, and the evidence is specifically for **one round
 checkout arm from an S4 correctness gap (2.0 → 3.5) in a single review-and-revise pass
 (`decisions/0011`, `../../experiments/iter-plan/README.md`). Concretely, on a returned design:
 
-1. Measure it — the exit criteria, plus the **subtractive** and **concept-fit** passes below.
-2. Return the findings — a leaked boundary, a concept mismatch, an unowned rule, unpaid seam machinery, an
+1. Measure it — the exit criteria, plus the **things** pass, then the **subtractive** and **concept-fit** passes below.
+2. Return the findings — a missing or made-up object, a tangled relation, a leaked boundary, a concept mismatch, an unowned rule, unpaid seam machinery, an
    unproven coverage claim — as the refined direction, and have the Worker revise. Do this **even when the
    first pass already looks good**: the mandated round is what most improves a design that "looks met", so
    it runs regardless. (If the measurement genuinely surfaces nothing substantial, the round is a
@@ -71,6 +71,30 @@ Examples:
   edge cases, and that no test merely restates an assignment, a getter, or a language guarantee.
 - "No cycle detected" does not prove responsibilities are coherent.
 - A small duplication can be acceptable evidence of deliberate independence rather than a defect.
+
+## The things pass — is it built from the right objects? (run this first, on every returned design)
+
+It comes first because the other passes take the design's objects as given. A design made of the wrong
+objects can own every rule once, have clean layers, and pass both of them. It also reads well, so a general
+"is this good?" tends to praise it. Do the steps in order and write each answer down
+(`design-principles.md` §0 defines what counts):
+
+1. **Before opening the design**, list the central things from the problem's description alone (T in
+   `measurement.md`): what each is, knows and does.
+2. **Each thing on the list: where is it?** Name the object that holds its state and does its work. "Only an
+   id", "only a record" or "only a view" is a **missing thing**.
+3. **Each object in the design: what is it?** Finish "it is a …" in one sentence without code words, and point
+   to the thing on the list, or to the outside system or caller it connects. If the honest sentence is "it
+   handles / manages / checks …", it is **no thing**.
+4. **Each link between two objects: say it as a sentence about the problem.** No sentence, both directions, or
+   a stop that only passes the call on: a **tangled relation**.
+5. **Walk one scenario from start to end.** At every step name the object that does it and the object that
+   may refuse it. A step nobody does, or a refusal that comes later than it could, is a finding, and usually
+   points at the thing that is missing.
+
+Report counts, each with its citation: missing things, objects that are no thing, tangled relations, steps with
+no doer. If most objects fail, do not send back a list of repairs. The direction is to start again from the
+list of things, because splitting, merging or layering the wrong objects leaves them wrong.
 
 ## The subtractive pass (run this on every returned design)
 

@@ -1,12 +1,12 @@
 ---
-description: "aims — run the REVIEW phase: measure the result by filling the assessment form (design-principles §1–§18), presenting a cited, most-severe-first fix-list rather than an aggregate score. Also works standalone on any diff/branch/PR."
+description: "aims — run the REVIEW phase: measure the result by filling the assessment form (design-principles §0–§14), presenting a cited, most-severe-first fix-list rather than an aggregate score. Also works standalone on any diff/branch/PR."
 argument-hint: "[optional target: a diff / branch / path / PR to review standalone]"
 ---
 
 Enter the `aims-guide` skill and run the **REVIEW phase** — which *measures* the outcome against the
 objective and feeds the next direction; it is not a gate — following `references/review.md` and
 `references/review-panel.md`. **Measurement is one instrument: fill the assessment form**
-(`references/measurement.md`, §1–§18, sub-check-derived). Show the form's **fix-list** — the sub-10 rows,
+(`references/measurement.md`, §0–§14, sub-check-derived). Show the form's **fix-list** — the sub-10 rows,
 most-severe-first, each cited — **not the aggregate score** (a device to keep the work on content, not on
 polishing a number; `decisions/0014`). **First read the objective's Kind** (`design` | `implementation` |
 `add-feature`) and take that kind's lens per `review-panel.md` — a `design` review measures whether the

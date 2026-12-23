@@ -20,15 +20,16 @@ directly:
 ## Step 0 — the fixed inventory (before any scoring)
 
 Pin from the spec / the objective's exit criteria, never from the design, and hold fixed for the whole
-measurement: **(R)** the rules/invariants, **(X)** the change-axes (+ one plausible unstated variant),
+measurement: **(T)** the things the description is about, each with what it knows and does, listed **before
+opening the design** so that the design's own names do not suggest them; **(R)** the rules/invariants, **(X)** the change-axes (+ one plausible unstated variant),
 **(C)** the acceptance cases (or, with no numeric cases, the end-to-end capability checks). Every failed
-sub-check cites an R/X/C item or a named seam.
+sub-check cites a T/R/X/C item or a named seam.
 
 ## Severity — read the class from the source
 
 The tier of a **failed item** follows its **correctness class** in `design-principles.md`:
 
-- a **precondition** item failing (all of §1; §5 "one owner"; §0/§5 seam-leak; §11 concurrency-safety under
+- a **precondition** item failing (§0's two object rules; all of §1; §5 "one owner"; §0/§5 seam-leak; §11 concurrency-safety under
   concurrency; §14 with a boundary) is **S4** — the code is wrong, not merely less clean;
 - a **quality** item failing is **S1–S3** by pervasiveness (cosmetic → local → structural);
 - a **conditional** (§13, §14) or **code-leaning** (§12, §11 runtime) item is **N/A** where it does not
@@ -50,7 +51,7 @@ hard through its weight — never a nit.
 
 ## Rules of filling
 
-- **Every item cited** — a pass quotes where it holds; a fail quotes the defect and the R/X/C or seam it
+- **Every item cited** — a pass quotes where it holds; a fail quotes the defect and the T/R/X/C or seam it
   violates. No citation → not counted.
 - **One defect, one item** — a defect is scored under the most specific item; other items reference it,
   never re-deduct. With a long list this is what prevents double-counting.
@@ -124,6 +125,6 @@ code, not the self-description, it cannot be captured by a design that merely re
 
 ## Building with the same form
 
-The build side runs the same chapters, preconditions first (§1 correctness, §5 one-owner, §0 seams): pin
-R/X/C, make every applicable item hold by construction, and self-fill the form before returning. Never
+The build side runs the same chapters, preconditions first (§0 objects and relations, §1 correctness, §5
+one-owner, §0 seams): pin T/R/X/C, make every applicable item hold by construction, and self-fill the form before returning. Never
 return a design carrying a failed precondition (S4) or an S3 without surfacing it.

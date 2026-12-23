@@ -41,6 +41,12 @@ DESIGN GOAL (the objective — a quality outcome, not a feature)
 <the design/quality outcome to reach: e.g. a domain that owns its rules; a real abstraction at this
 boundary; one place that enforces this rule — expressed as an outcome, leaving the how to you>
 
+START FROM THE THINGS (a design objective; before any interface, layer or module)
+Read the behavior below and list the things it is about: what each one is, what it knows, what it does,
+and which others it deals with. Your objects are those things (design-principles.md §0). Do not start from
+the operations, the rules or the layers. Return the list with the design, and say for every object which
+thing it is, or which outside system or caller it connects.
+
 BEHAVIOR IT MUST SATISFY (a constraint on the design, not the thing to optimize)
 - <observable behavior the design has to support>
 
@@ -94,8 +100,9 @@ interfaces exist and how they relate — inside the handoff, unless a durable pr
 constrains them. Choreographing the design defeats the purpose; the Worker's design judgment is
 exactly what the quality goal is meant to elicit.
 
-Before returning, tell the Worker to run the **subtractive pass** on its own design (see
-`references/review.md`): for every type, guard, wrapper, or abstraction it introduced, ask what
+Before returning, tell the Worker to run two passes on its own design (see `references/review.md`). First the
+**things pass**: every central thing has its object, every object is a thing, every relation can be said as a
+sentence about the problem. Then the **subtractive pass**: for every type, guard, wrapper, or abstraction it introduced, ask what
 present product force requires it — and remove the ones whose deletion would not damage the ownership
 of a current rule, invariant, or boundary. A design objective reliably over-produces machinery at the
 seams; catching it before the handoff comes back is cheaper than catching it in review.
