@@ -1,0 +1,30 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..cfd75549 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -246,6 +246,13 @@ def _build_page(
+         config._current_page = None
+ 
+ 
++def _is_up_to_date(file: File) -> bool:
++    """Return True if the output of this file is not older than its source."""
++    if file.abs_src_path is None or not os.path.isfile(file.abs_dest_path):
++        return False
++    return os.path.getmtime(file.abs_dest_path) >= os.path.getmtime(file.abs_src_path)
++
++
+ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = False) -> None:
+     """Perform a full site build."""
+     logger = logging.getLogger('mkdocs')
+@@ -298,6 +305,11 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+         # Run `nav` plugin events.
+         nav = config.plugins.on_nav(nav, config=config, files=files)
+ 
++        if dirty:
++            pages = files.documentation_pages(inclusion=inclusion)
++            up_to_date = sum(_is_up_to_date(file) for file in pages)
++            log.info(f"{up_to_date} of {len(pages)} pages are already up to date.")
++
+         log.debug("Reading markdown pages.")
+         excluded = []
+         for file in files.documentation_pages(inclusion=inclusion):

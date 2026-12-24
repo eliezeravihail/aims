@@ -1,12 +1,12 @@
 ---
-description: "aims — run the REVIEW phase: measure the result by filling the assessment form (design-principles §1–§18), presenting a cited, most-severe-first fix-list rather than an aggregate score. Also works standalone on any diff/branch/PR."
+description: "aims — run the REVIEW phase: measure the result by filling the assessment form (design-principles §0–§14), presenting a cited, most-severe-first fix-list rather than an aggregate score. Also works standalone on any diff/branch/PR."
 argument-hint: "[optional target: a diff / branch / path / PR to review standalone]"
 ---
 
 Enter the `aims-guide` skill and run the **REVIEW phase** — which *measures* the outcome against the
 objective and feeds the next direction; it is not a gate — following `references/review.md` and
 `references/review-panel.md`. **Measurement is one instrument: fill the assessment form**
-(`references/measurement.md`, §1–§18, sub-check-derived). Show the form's **fix-list** — the sub-10 rows,
+(`references/measurement.md`, §0–§14, sub-check-derived). Show the form's **fix-list** — the sub-10 rows,
 most-severe-first, each cited — **not the aggregate score** (a device to keep the work on content, not on
 polishing a number; `decisions/0014`). **First read the objective's Kind** (`design` | `implementation` |
 `add-feature`) and take that kind's lens per `review-panel.md` — a `design` review measures whether the
@@ -37,7 +37,8 @@ and run the panel roles, scaled to the change.
 
 Run the panel **inline, in this session, on the currently selected model — do NOT spawn subagents**
 (this is an explicit command; the user picked this model and is supervising). Adopt each reviewer lens
-in turn, including the opposite-disposition check when the call is a judgment/taste one.
+in turn, including the opposite-disposition check when the call is a judgment/taste one. **One exception:** the rules
+check (`references/rules-check.md`) runs as subagents on a cheap model, one per rules file; verify what they return here.
 
 In both uses, obey the core rule: **every finding is a filled sub-check carrying a reproduction (a failing
 probe / concrete input→wrong output) or a precise `file:line` citation.** Present the fix-list, not the

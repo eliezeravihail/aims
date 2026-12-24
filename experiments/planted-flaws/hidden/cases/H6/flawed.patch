@@ -1,0 +1,103 @@
+diff --git a/httpie/checksums.py b/httpie/checksums.py
+new file mode 100644
+index 0000000..a7c8355
+--- /dev/null
++++ b/httpie/checksums.py
+@@ -0,0 +1,37 @@
++import hashlib
++from abc import ABCMeta, abstractmethod
++from typing import Any, Dict, Type
++
++CHUNK_SIZE = 1024 * 64
++
++
++class Checksum(metaclass=ABCMeta):
++    """Computes the checksum of files with one algorithm."""
++
++    @abstractmethod
++    def new_digest(self) -> Any:
++        """Return a new `hashlib` digest object."""
++
++    def of_file(self, path: str) -> str:
++        """Return the hexadecimal checksum of a file."""
++        digest = self.new_digest()
++        with open(path, 'rb') as f:
++            for chunk in iter(lambda: f.read(CHUNK_SIZE), b''):
++                digest.update(chunk)
++        return digest.hexdigest()
++
++
++class SHA256Checksum(Checksum):
++
++    def new_digest(self) -> Any:
++        return hashlib.sha256()
++
++
++CHECKSUMS: Dict[str, Type[Checksum]] = {
++    'sha256': SHA256Checksum,
++}
++
++
++def get_checksum(name: str) -> Checksum:
++    """Return the checksum registered under this name."""
++    return CHECKSUMS[name]()
+diff --git a/httpie/cli/argparser.py b/httpie/cli/argparser.py
+index 9bf09b3..7b76667 100644
+--- a/httpie/cli/argparser.py
++++ b/httpie/cli/argparser.py
+@@ -547,6 +547,11 @@ class HTTPieArgumentParser(BaseHTTPieArgumentParser):
+         if not self.args.download:
+             if self.args.download_resume:
+                 self.error('--continue only works with --download')
++            if self.args.checksum:
++                self.error('--checksum only works with --download')
++        if self.args.checksum and not (
++                self.args.output_file or self.env.stdout_isatty):
++            self.error('--checksum requires --output when stdout is redirected')
+         if self.args.download_resume and not (
+                 self.args.download and self.args.output_file):
+             self.error('--continue requires --output to be specified')
+diff --git a/httpie/cli/definition.py b/httpie/cli/definition.py
+index 843b29c..6f02b7e 100644
+--- a/httpie/cli/definition.py
++++ b/httpie/cli/definition.py
+@@ -561,6 +561,17 @@ output_options.add_argument(
+ 
+     """,
+ )
++output_options.add_argument(
++    '--checksum',
++    action='store_true',
++    default=False,
++    short_help='Print the SHA-256 checksum of the downloaded file.',
++    help="""
++    Print the SHA-256 checksum of the downloaded file to stderr. Works only
++    together with --download.
++
++    """,
++)
+ output_options.add_argument(
+     '--quiet',
+     '-q',
+diff --git a/httpie/core.py b/httpie/core.py
+index d0c26dc..8722fc6 100644
+--- a/httpie/core.py
++++ b/httpie/core.py
+@@ -10,6 +10,7 @@ from pygments import __version__ as pygments_version
+ from requests import __version__ as requests_version
+ 
+ from . import __version__ as httpie_version
++from .checksums import get_checksum
+ from .cli.constants import OUT_REQ_BODY
+ from .cli.nested_json import NestedJSONSyntaxError
+ from .client import collect_messages
+@@ -258,6 +259,9 @@ def program(args: argparse.Namespace, env: Environment) -> ExitStatus:
+                     f'Incomplete download: size={downloader.status.total_size};'
+                     f' downloaded={downloader.status.downloaded}'
+                 )
++            elif args.checksum:
++                download_to.flush()
++                env.stderr.write(f'SHA-256: {get_checksum('sha256').of_file(download_to.name)}\n')
+         return exit_status
+ 
+     finally:

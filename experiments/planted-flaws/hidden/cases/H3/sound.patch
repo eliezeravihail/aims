@@ -1,0 +1,37 @@
+diff --git a/httpie/core.py b/httpie/core.py
+index d0c26dc..fa9e874 100644
+--- a/httpie/core.py
++++ b/httpie/core.py
+@@ -258,6 +258,11 @@ def program(args: argparse.Namespace, env: Environment) -> ExitStatus:
+                     f'Incomplete download: size={downloader.status.total_size};'
+                     f' downloaded={downloader.status.downloaded}'
+                 )
++            elif env.show_displays:
++                message = f'Saved to {downloader.output_name}'
++                if downloader.resumed_from:
++                    message += f', resumed from byte {downloader.resumed_from}'
++                env.stderr.write(message + '\n')
+         return exit_status
+ 
+     finally:
+diff --git a/httpie/downloads.py b/httpie/downloads.py
+index 9c4b895..ee7021a 100644
+--- a/httpie/downloads.py
++++ b/httpie/downloads.py
+@@ -267,6 +267,16 @@ class Downloader:
+     def failed(self):
+         self.status.terminate()
+ 
++    @property
++    def output_name(self) -> str:
++        """The name of the file the body is saved to."""
++        return self._output_file.name
++
++    @property
++    def resumed_from(self) -> int:
++        """The number of bytes that were already in the file."""
++        return self._resumed_from
++
+     @property
+     def interrupted(self) -> bool:
+         return (

@@ -3,6 +3,8 @@
 **Status: open; designed, not yet run.** This chapter records a problem that the aims experiments ran into and
 could not get around, and states it as a research question in its own right. It is kept for continuation.
 
+An experiment for it was designed in [`../planted-flaws/`](../planted-flaws/DESIGN.md), and superseded before it ran.
+
 ## 1. The problem
 
 aims rests on one hypothesis: a model optimizes the goal it is given, so design quality has to be part of the

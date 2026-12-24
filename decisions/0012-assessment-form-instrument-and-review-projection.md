@@ -3,6 +3,9 @@ title: "a standardized assessment form is the quality instrument; the operationa
 date: 2026-09-17
 ---
 
+> **Corrected 2026-12-24 (`0038`):** there are external judgments of code by professionals, for single classes. For whole designs none was found
+> that fits.
+
 **Context.** There is no external ground-truth benchmark for design quality (correctness benchmarks measure
 correctness; deterministic metrics measure surface complexity — the ledger static-metric cross-check in
 `../experiments/judging-rubric/cross-experiment-regrade.md` shows them blind to concept-fit). aims already

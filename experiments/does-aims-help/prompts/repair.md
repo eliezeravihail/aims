@@ -1,0 +1,1 @@
+You have never seen the program in this directory. It used to work, and now something in it is wrong. `SYMPTOM.md` shows one call that is answered wrongly; others may be too, for the same reason. Find the cause and repair it there. Do not add a special case for the call shown, and change nothing else that the program does. Leave the repaired program in this directory.

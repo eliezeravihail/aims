@@ -1,0 +1,32 @@
+diff --git a/mkdocs/tests/feature_m10_tests.py b/mkdocs/tests/feature_m10_tests.py
+new file mode 100644
+index 00000000..dc1e02b7
+--- /dev/null
++++ b/mkdocs/tests/feature_m10_tests.py
+@@ -0,0 +1,26 @@
++#!/usr/bin/env python
++
++import unittest
++
++from mkdocs.commands import build
++from mkdocs.utils import get_directory_usage
++from mkdocs.tests.base import load_config, tempdir
++
++
++class FeatureTests(unittest.TestCase):
++    def _logs(self, cfg, text):
++        with self.assertLogs('mkdocs', level='DEBUG') as cm:
++            build.build(cfg)
++        return [r.getMessage() for r in cm.records if text in r.getMessage()]
++
++    @tempdir(files={'a.txt': '123', 'sub/b.txt': '45'})
++    def test_usage(self, directory):
++        self.assertEqual(tuple(get_directory_usage(directory)), (2, 5))
++
++    @tempdir(files={'index.md': 'a'})
++    @tempdir()
++    def test_log(self, site_dir, docs_dir):
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir)
++        (line,) = self._logs(cfg, 'The site has')
++        files, size = get_directory_usage(site_dir)
++        self.assertEqual(line, f'The site has {files} files, {size} bytes in total')

@@ -1,0 +1,1 @@
+Your part: the review. Review `DESIGN.md` against `SPEC.md` and against the goal, as an experienced engineer who has to live with the result. Judge each of your findings, and correct `DESIGN.md` at the cause of those that are right. Do not implement anything. Leave `DESIGN.md` a clean statement of the design as it now is, without its history.

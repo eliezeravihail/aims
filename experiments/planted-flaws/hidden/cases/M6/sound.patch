@@ -1,0 +1,88 @@
+diff --git a/mkdocs/__main__.py b/mkdocs/__main__.py
+index c8d40969..8e39d728 100644
+--- a/mkdocs/__main__.py
++++ b/mkdocs/__main__.py
+@@ -117,6 +117,7 @@ strict_help = "Enable strict mode. This will cause MkDocs to abort the build on
+ theme_help = "The theme to use when building your documentation."
+ theme_choices = sorted(utils.get_theme_names())
+ site_dir_help = "The directory to output the result of the documentation build."
++report_help = "Write a plain-text list of the pages of the site to this file."
+ use_directory_urls_help = "Use directory URLs when building pages (the default)."
+ reload_help = "Enable the live reloading in the development server (this is the default)"
+ no_reload_help = "Disable the live reloading in the development server."
+@@ -276,8 +277,9 @@ def serve_command(**kwargs):
+ @click.option('-c', '--clean/--dirty', is_flag=True, default=True, help=clean_help)
+ @common_config_options
+ @click.option('-d', '--site-dir', type=click.Path(), help=site_dir_help)
++@click.option('--report', type=click.Path(dir_okay=False), help=report_help)
+ @common_options
+-def build_command(clean, **kwargs):
++def build_command(clean, report, **kwargs):
+     """Build the MkDocs documentation."""
+     from mkdocs.commands import build
+ 
+@@ -285,7 +287,7 @@ def build_command(clean, **kwargs):
+     cfg = config.load_config(**kwargs)
+     cfg.plugins.on_startup(command='build', dirty=not clean)
+     try:
+-        build.build(cfg, dirty=not clean)
++        build.build(cfg, dirty=not clean, report_path=report)
+     finally:
+         cfg.plugins.on_shutdown()
+ 
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..ff6bbc65 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -12,6 +12,7 @@ from jinja2.exceptions import TemplateNotFound
+ 
+ import mkdocs
+ from mkdocs import utils
++from mkdocs.commands.report import write_report
+ from mkdocs.exceptions import Abort, BuildError
+ from mkdocs.structure.files import File, Files, InclusionLevel, get_files, set_exclusions
+ from mkdocs.structure.nav import Navigation, get_navigation
+@@ -246,7 +247,13 @@ def _build_page(
+         config._current_page = None
+ 
+ 
+-def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = False) -> None:
++def build(
++    config: MkDocsConfig,
++    *,
++    serve_url: str | None = None,
++    dirty: bool = False,
++    report_path: str | None = None,
++) -> None:
+     """Perform a full site build."""
+     logger = logging.getLogger('mkdocs')
+ 
+@@ -343,6 +350,9 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+             assert file.page is not None
+             file.page.validate_anchor_links(files=files, log_level=log_level)
+ 
++        if report_path:
++            write_report(doc_files, report_path)
++
+         # Run `post_build` plugin events.
+         config.plugins.on_post_build(config=config)
+ 
+diff --git a/mkdocs/commands/report.py b/mkdocs/commands/report.py
+new file mode 100644
+index 00000000..ad380ac1
+--- /dev/null
++++ b/mkdocs/commands/report.py
+@@ -0,0 +1,13 @@
++from __future__ import annotations
++
++from typing import TYPE_CHECKING, Sequence
++
++if TYPE_CHECKING:
++    from mkdocs.structure.files import File
++
++
++def write_report(files: Sequence[File], path: str) -> None:
++    """Write one line per page: its source file and its URL."""
++    with open(path, 'w', encoding='utf-8') as f:
++        for file in files:
++            f.write(f'{file.src_uri} -> {file.url}\n')

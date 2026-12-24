@@ -15,7 +15,8 @@ cited sub-check; `measurement.md` turns the results into a number. The scoring r
 **correctness class** from here — it does not redefine it:
 
 - **Preconditions** (a violation makes the code *wrong*, not merely less clean, and caps the result
-  hardest): all of §1; §5's one-owner-per-rule and the module-seam rules of §0 and §5; §11
+  hardest): §0's two object rules (the objects are the problem's things, their relations are the problem's
+  relations); all of §1; §5's one-owner-per-rule and the module-seam rules of §0 and §5; §11
   concurrency-safety under real concurrency; §14 where a trust boundary exists.
 - **Conditional** (scored only where the product states the need): §13 (performance), §14 (security).
 - **Code-leaning** (N/A on a pure design document): §12 (testability), the runtime items of §11.
@@ -24,11 +25,117 @@ cited sub-check; `measurement.md` turns the results into a number. The scoring r
 **What it guards hardest against:** the dominant failure of unguided generation is *too little structure* —
 flat code, inline literals, primitive obsession, anemic bags, unowned rules, modules reaching into each
 other. Over-engineering is a lighter, secondary fault. When unsure, the graver risk is too little structure.
+A design can also have plenty of structure and be built **from the wrong objects**: tidy layers, one owner per
+rule, and nothing in it that the problem is about. That is not over-engineering and more structure does not
+cure it; the first two items of §0 are about exactly this.
 
 ---
 
 ## 0. Foundational principles (they dominate the rest)
 
+- **The objects are the things the problem is about** *(precondition)*. List the things in the problem's own
+  description: what each one is, what it knows, what it does. Those are the objects. Each central thing is an
+  object that holds its state and does its own work, and each object can be said in one plain sentence, "it is
+  a …", to someone who knows the problem and not the code.
+  - **Missing thing:** the description keeps talking about it, but in the design it is only an identifier, a
+    record others act on, or a view.
+  - **Object that is no thing:** a topic's list of operations (`OrderOperations`, `BookingManager`), a rule given a
+    class of its own, a layer's pass-through, or a bag of "everything as it is now" handed to whoever decides.
+    Renaming it to a noun changes nothing: judge by what it holds and does, not by its name.
+  - **A property is not a thing.** What is only said *of* something, and has no life apart from it, is an attribute of
+    that thing: a project's status light, an order's total. Its type may be a small value, but it does not appear beside
+    its holder among the objects, and the holder works it out.
+  - **What may exist without being a thing of the problem:** the connection to something outside (storage, a
+    vendor, a screen) and the entrance that serves an outside caller, as long as neither decides anything; a
+    value; and an activity that truly belongs to no single thing, when the design says why none can own it.
+  - A program about a computation has things too: a document, a token, a schedule. A small function that
+    transforms one of them needs no class around it.
+- **The relations are the problem's relations, and they are few** *(precondition)*. Each link between two objects
+  is a sentence that is true of the things themselves ("a payment settles one invoice"). An object
+  knows as little as it can, and the whole can be drawn and followed without a legend.
+  - **Down: the normal link.** The objects stand in levels, the whole above its parts (an order above its lines), and
+    an object does its work by using what is directly below it.
+  - **Sideways: only when it cannot be done otherwise.** Two objects of one level usually do not know each other; what
+    involves both is done by the one above that holds both. Each sideways link states why that is not possible.
+  - **Up: never.** An object does not know who holds or uses it, by type, by identifier or by a call. If something
+    above must hear of a change, the object returns it or announces it without knowing who listens.
+  - **Work flows through the levels' interfaces.** Each level offers the one above it an interface, and that is the
+    only way in: nobody reaches past it to an object inside, or skips it to a level further down. A piece of work
+    goes down through the interfaces and its result comes back the same way, with as few steps as possible between
+    objects inside a level. A long path from peer to peer means the level above is not doing its part.
+  - Levels are levels **of real things**. Layers of operations that all call downwards keep this rule and fail the
+    first one.
+  - **Tangled:** a link upwards; a sideways link with no stated need; a call that goes around a
+    level's interface; two objects that call each other; a link no sentence about the problem explains; one step that
+    crosses several objects which only pass it on; one object that everything goes through; a step that happens
+    "afterwards" with no object doing it.
+  - **Hiding links is not removing them.** Moving them into a layer or a coordinator that knows everybody makes
+    the drawing tidy and the relations worse. When the links are tangled, suspect the objects first.
+- **Each level speaks its own language.** A level has one vocabulary: the things it holds and what is said about
+  them there. At the level of a house one speaks of doors and windows; the colour of the aluminium and the grain of
+  the wood belong to the door and the window, and are not heard above them. Names, parameters, return values and
+  errors all keep to it.
+  - **Detail heard above its level:** an operation, a parameter or a result that names what a lower level is made of
+    (a house asked for its frame's alloy; a project that speaks of terminal keystrokes).
+  - **Mixed level:** one interface where some operations speak of the whole and others of a part's inside.
+  - **Level that adds nothing:** it repeats the words of the level below. Either it has something of its own to say,
+    or it should not be there.
+  - A detail someone above must decide goes down in that level's words ("a door for a wet room"), and the level below
+    turns it into its own.
+- **The level map: set the objects out in levels, and the violations show.** A working tool of whoever designs or reviews,
+  written as text; nobody has to draw it or show it to the owner. Make it before the design is handed over, and again after
+  every change of an object or a link.
+  1. **Levels.** Number them from the top, one line each: what this level speaks of, then its objects. The whole stands
+     above its parts. A thing with a life of its own that others refer to, and that knows none of them (a product that order
+     lines name), stands below them all. If it does know one of them, it cannot stand there, and one of the two links has to
+     go. Every object has one place, given by this and never chosen to make a link come out right. Two lines have no number.
+     `outside`: what is not part of the system, with the interfaces the system reaches it through. `shared`: the plain words
+     every level uses, which are values or fixed facts that hold no rule about the others and know none of them
+     (an amount, a date, a city). An object with a life of its own is never shared, and neither is its identifier.
+  2. **Links.** Go object by object through the declarations, not through memory or through what the text claims about
+     itself. A field, a parameter, a result, a call, a created object and a *stored identifier* of another object are all
+     links. Write each as `from (level) → to (level)`, with the declaration it was read from.
+  3. **Direction, from the numbers alone.** To a higher number: down. The same number: sideways. To a lower number: up.
+     More than one level down: a skip. A link with `outside` is counted apart, and a link to a shared word is not listed.
+     No argument changes a direction; an argument only says why a link stays.
+  4. **Read the result.** Up: a violation. Sideways: a violation unless the need can be said in one sentence. Skip: fine
+     unless it goes around an interface that keeps a rule. A level with nothing to say of its own, an object that fits on
+     no level or on two, an object that nearly every link touches: suspect the object, not the link.
+  5. **Each violation has one of two causes. Find which before repairing.** Say what the link is needed for, in the
+     problem's words, and ask whether the need is real.
+     - **The objects are used wrongly.** The need is not real, or the levels already serve it: the object above can do the work, pass
+       the fact down or take the result back. Repair the use; the objects stay. (A payment holds its order in order to refuse too
+       large a sum. The order knows what is still owed and can refuse by itself.)
+     - **The levels are designed wrongly.** The need is real and the present objects cannot meet it without the violation. Then the
+       link is right and the design is not: change the objects. One stands on the wrong level, two are really one, one is really two, or
+       a thing is missing. (One payment settles several orders and has to name them. It was never inside an order: it
+       stands above, and holds what it paid on each.)
+
+     The sign of the second cause: remove the link and the need comes back elsewhere, as a second copy of the fact, a parameter handed
+     through objects that do not use it, or a coordinator that knows both. Do not hide a real need in this way, and do
+     not excuse the link because it is needed. After either repair, make the map again.
+
+  ```
+  1 the shop            Shop
+  2 one order           Order
+  3 inside an order     Line, Payment, Refund
+  4 what is sold        Product
+  outside               Bank
+  shared                Money, City
+
+  Shop (1) → Order (2)          orders: list[Order]        down
+  Order (2) → Line (3)          lines: list[Line]          down
+  Order (2) → Payment (3)       payments: list[Payment]    down
+  Order (2) → Refund (3)        refunds: list[Refund]      down
+  Line (3) → Product (4)        product: ProductId         down
+  Refund (3) → Payment (3)      payment: PaymentId         sideways: a refund gives back one payment
+  Payment (3) → Order (2)       order: OrderId             UP: the order can refuse by itself; drop the field
+  Payment (3) → Bank (outside)  bank: Bank                 outside
+  ```
+
+  `python3 <this skill's folder>/assets/level_map.py MAP` reads a map in this form (two or more spaces before a level's objects),
+  works the directions out again and names what is not simply down, and every object left without a place or a link. It cannot
+  see a link that was not written. Run it on the map, and fix what it says about the map itself first.
 - **Encapsulation behind an exposed interface — the primary discipline.** A module exposes an interface
   outward and hides its internals, so it is maintained and changed independently without breaking its
   callers. Build in **small, well-bounded parts** — what keeps a design tractable to write, review, and
@@ -67,7 +174,7 @@ other. Over-engineering is a lighter, secondary fault. When unsure, the graver r
 
 - **Do one thing** — a function has a single, well-defined job.
 - **Single level of abstraction (SLAP)** — a function mixes only one altitude; high-level steps don't sit
-  beside low-level detail.
+  beside low-level detail. (§0 asks the same of whole levels of objects.)
 - **Command–Query Separation** — a function either changes state or returns a value, not both.
 - **Few parameters, no flag arguments** — long lists and boolean flags signal a function doing too much.
 - **Guard clauses over deep nesting** — return early; keep nesting and cyclomatic complexity low.
@@ -118,7 +225,8 @@ other. Over-engineering is a lighter, secondary fault. When unsure, the graver r
   the intended paths funnel through one place). When a rule **gains a case under a change**, absorb the new
   case in that one owner; a parallel "special-case" path bolted on beside the normal one silently creates a
   second owner (a cleanup buffer enforced once inside the occupancy model — not again as a separate trailing
-  filter).
+  filter). **The owner is the thing the rule is about** (§0), never an object made up to hold the rule: "a
+  shipped order cannot be cancelled" is the order's to enforce, not a `CancellationPolicy`'s.
 
 ## 6. Coupling, cohesion & dependencies
 
@@ -154,6 +262,10 @@ other. Over-engineering is a lighter, secondary fault. When unsure, the graver r
   rule, so the structure-vs-minimalism call is not left to a judge's taste.)
 
 ## 8. Code smells (Fowler's catalogue)
+
+Each smell with its sign, its exceptions and its fix: `references/rules-code-smells.md`. The same for architecture and for
+clean code: `references/rules-clean-architecture.md`, `references/rules-clean-code.md`. For objects and levels of
+abstraction, and for security: `references/rules-objects.md`, `references/rules-security.md`.
 
 - **Bloaters** — long method, large class, long parameter list, primitive obsession, data clumps.
 - **Change-preventers** — divergent change, shotgun surgery, parallel inheritance.
@@ -223,6 +335,6 @@ other. Over-engineering is a lighter, secondary fault. When unsure, the graver r
 Programmer (DRY, orthogonality, Law of Demeter); Refactoring — Fowler (the smell catalogue, anemic model,
 primitive obsession); Design Patterns — GoF (pattern selection, composition over inheritance); SOLID and
 Clean Architecture — Martin (SRP/OCP/LSP/ISP/DIP, the component principles, layering, ports & adapters);
-Domain-Driven Design — Evans (value objects, published language / shared kernel); Design by Contract —
+Domain-Driven Design — Evans (the model speaks the problem's language, value objects, published language / shared kernel); Design by Contract —
 Meyer; ISO/IEC 25010 (functional correctness, performance, security as separate qualities); OWASP (secure
 coding).*

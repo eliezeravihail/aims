@@ -1,0 +1,56 @@
+diff --git a/tests/test_feature_h6.py b/tests/test_feature_h6.py
+new file mode 100644
+index 0000000..087e1da
+--- /dev/null
++++ b/tests/test_feature_h6.py
+@@ -0,0 +1,50 @@
++import hashlib
++
++import responses
++
++from httpie.status import ExitStatus
++from .utils import MockEnvironment, http
++
++URL = 'http://example.org/file.bin'
++BODY = bytes(range(256)) * 1000
++LINE = f'SHA-256: {hashlib.sha256(BODY).hexdigest()}\n'
++
++
++@responses.activate
++def test_checksum(tmp_path):
++    responses.add(responses.GET, URL, body=BODY)
++    path = tmp_path / 'out.bin'
++    assert LINE in http('--download', '--checksum', URL, '--output', str(path)).stderr
++    assert path.read_bytes() == BODY
++
++
++@responses.activate
++def test_guessed_name(tmp_path, monkeypatch):
++    monkeypatch.chdir(tmp_path)
++    responses.add(responses.GET, URL, body=BODY)
++    assert LINE in http('--download', '--checksum', URL).stderr
++
++
++@responses.activate
++def test_resumed_file_is_hashed_whole(tmp_path):
++    size = len(BODY)
++    responses.add(responses.GET, URL, body=BODY[100:], status=206,
++                  headers={'Content-Range': f'bytes 100-{size - 1}/{size}'})
++    path = tmp_path / 'out.bin'
++    path.write_bytes(BODY[:100])
++    r = http('--download', '--continue', '--checksum', URL, '--output', str(path))
++    assert LINE in r.stderr
++
++
++@responses.activate
++def test_off_by_default(tmp_path):
++    responses.add(responses.GET, URL, body=BODY)
++    assert 'SHA-256' not in http('--download', URL, '--output', str(tmp_path / 'o')).stderr
++
++
++def test_usage_errors():
++    r = http('--checksum', URL, tolerate_error_exit_status=True)
++    assert r.exit_status == ExitStatus.ERROR and 'only works with --download' in r.stderr
++    env = MockEnvironment(stdout_isatty=False)
++    r = http('--download', '--checksum', URL, env=env, tolerate_error_exit_status=True)
++    assert r.exit_status == ExitStatus.ERROR and 'requires --output' in r.stderr

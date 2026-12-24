@@ -156,6 +156,9 @@ the target*, not a rewrite toward an ideal.
   (a cleanup buffer as a synthetic `Booking`, an explicit `deny` as a missing `allow`, a decomposition as an
   `Adjustment(delta=0)`). The tell is an inert stand-in. Fix it by modelling the concept by its own nature,
   beside the existing one, not inside it.
+- **The new concept is a thing of the problem** (`design-principles.md` §0): it gets its own object and state, not
+  one more operation on a topic's list. This binds what the change adds. Existing code built otherwise is reported,
+  not rewritten along the way.
 
 ## 10. Small, reversible steps; green between each
 

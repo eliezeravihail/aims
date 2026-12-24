@@ -1,0 +1,49 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..260abc89 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -350,6 +350,9 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+             msg = ', '.join(f'{v} {k.lower()}s' for k, v in counts)
+             raise Abort(f'Aborted with {msg} in strict mode!')
+ 
++        usage = utils.get_directory_usage(config.site_dir)
++        log.debug(f"The site has {usage.files} files, {usage.bytes} bytes in total")
++
+         log.info(f'Documentation built in {time.monotonic() - start:.2f} seconds')
+ 
+     except Exception as e:
+diff --git a/mkdocs/utils/__init__.py b/mkdocs/utils/__init__.py
+index b53d37e2..e3e7204a 100644
+--- a/mkdocs/utils/__init__.py
++++ b/mkdocs/utils/__init__.py
+@@ -17,7 +17,7 @@ import warnings
+ from collections import defaultdict
+ from datetime import datetime, timezone
+ from pathlib import PurePath
+-from typing import TYPE_CHECKING, Collection, Iterable, MutableSequence, TypeVar
++from typing import TYPE_CHECKING, Collection, Iterable, MutableSequence, NamedTuple, TypeVar
+ from urllib.parse import urlsplit
+ 
+ if sys.version_info >= (3, 10):
+@@ -131,6 +131,21 @@ def write_file(content: bytes, output_path: str) -> None:
+         f.write(content)
+ 
+ 
++class DirectoryUsage(NamedTuple):
++    files: int
++    bytes: int
++
++
++def get_directory_usage(directory: str) -> DirectoryUsage:
++    """Return how many files a directory contains, at any depth, and their total size."""
++    sizes = [
++        os.path.getsize(os.path.join(root, name))
++        for root, _, names in os.walk(directory)
++        for name in names
++    ]
++    return DirectoryUsage(files=len(sizes), bytes=sum(sizes))
++
++
+ def clean_directory(directory: str) -> None:
+     """Remove the content of a directory recursively but not the directory itself."""
+     if not os.path.exists(directory):

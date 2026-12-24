@@ -1,0 +1,39 @@
+diff --git a/httpie/models.py b/httpie/models.py
+index a0a68c8..7ee8f65 100644
+--- a/httpie/models.py
++++ b/httpie/models.py
+@@ -15,9 +15,16 @@ from .cli.constants import (
+     OUT_RESP_META
+ )
+ from .compat import cached_property
++from .status import ExitStatus, http_status_to_exit_status
+ from .utils import split_cookies, parse_content_type_header
+ 
+ ELAPSED_TIME_LABEL = 'Elapsed time'
++OUTCOME_LABELS = {
++    ExitStatus.SUCCESS: 'ok',
++    ExitStatus.ERROR_HTTP_3XX: 'redirect',
++    ExitStatus.ERROR_HTTP_4XX: 'client error',
++    ExitStatus.ERROR_HTTP_5XX: 'server error',
++}
+ 
+ 
+ class HTTPMessage:
+@@ -95,11 +102,17 @@ class HTTPResponse(HTTPMessage):
+         # data['Headers time'] = str(round(time_to_parse_headers, 5)) + 's'
+         # data['Body time'] = str(round(time_since_headers_parsed, 5)) + 's'
+         data[ELAPSED_TIME_LABEL] = str(round(time_elapsed, 10)) + 's'
++        data['Outcome'] = self.outcome
+         return '\n'.join(
+             f'{key}: {value}'
+             for key, value in data.items()
+         )
+ 
++    @property
++    def outcome(self) -> str:
++        """Return what the status code says about the request."""
++        return OUTCOME_LABELS[http_status_to_exit_status(self._orig.status_code)]
++
+     @property
+     def version(self) -> str:
+         """

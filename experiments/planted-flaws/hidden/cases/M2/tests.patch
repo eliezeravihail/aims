@@ -1,0 +1,49 @@
+diff --git a/mkdocs/tests/feature_m2_tests.py b/mkdocs/tests/feature_m2_tests.py
+new file mode 100644
+index 00000000..4cc0e478
+--- /dev/null
++++ b/mkdocs/tests/feature_m2_tests.py
+@@ -0,0 +1,43 @@
++#!/usr/bin/env python
++
++import os
++import unittest
++
++from mkdocs.commands import build
++from mkdocs.structure.files import get_files
++from mkdocs.structure.nav import get_navigation
++from mkdocs.tests.base import load_config, tempdir
++
++
++class FeatureTests(unittest.TestCase):
++    NAV = [{'Home': 'index.md'}, {'Guides': ''}, {'More': [{'Basics': ''}, {'B': 'b.md'}]}]
++
++    @tempdir(files={'index.md': 'a', 'b.md': 'b'})
++    @tempdir()
++    def test_themes_render_text_without_link(self, site_dir, docs_dir):
++        for theme in 'mkdocs', 'readthedocs':
++            with self.subTest(theme=theme):
++                cfg = load_config(docs_dir=docs_dir, site_dir=site_dir, nav=self.NAV, theme=theme)
++                with self.assertLogs('mkdocs', level='INFO') as cm:
++                    build.build(cfg)
++                self.assertNotIn('WARNING', ''.join(cm.output))
++                self.assertNotIn('is included in the', ''.join(cm.output))
++                for page in ('index.html',), ('b', 'index.html'):
++                    with open(os.path.join(site_dir, *page), encoding='utf-8') as f:
++                        html = f.read()
++                    for text in 'Guides', 'Basics':
++                        self.assertRegex(html, rf'<span class="[a-z-]+">{text}</span>')
++                        self.assertNotRegex(html, rf'<a [^>]*>{text}</a>')
++                    self.assertRegex(html, r'<a [^>]*>B</a>')
++
++    @tempdir(files={'index.md': 'a', 'b.md': 'b'})
++    def test_structure(self, docs_dir):
++        cfg = load_config(docs_dir=docs_dir, nav=self.NAV)
++        nav = get_navigation(get_files(cfg), cfg)
++        self.assertEqual([i.title for i in nav][1:], ['Guides', 'More'])
++        label = nav.items[1]
++        self.assertFalse(label.is_page or label.is_section or label.active or label.children)
++        self.assertEqual([p.file.src_uri for p in nav.pages], ['index.md', 'b.md'])
++        self.assertEqual(nav.pages[0].next_page, nav.pages[1])
++        inner = nav.items[2].children[0]
++        self.assertEqual(inner.parent, nav.items[2])

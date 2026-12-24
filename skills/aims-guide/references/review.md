@@ -7,8 +7,8 @@ choice — never a verdict that forces compliance.
 **There is one measurement instrument: the assessment form** (`references/measurement.md`) — one row per
 chapter §0–§14 (its items are the sub-checks), each scored 0–10, every deduction cited. The in-loop review,
 `/aims-review`, and any comparison of designs all fill this same form; they differ only in the projection
-shown. The subtractive and concept-fit passes below are how you fill §7 and §4 — passes *within* the form,
-not a separate measurement.
+shown. The things, subtractive and concept-fit passes below are how you fill §0, §7 and §4, and the rules check supplies
+findings for §2, §3, §5, §6, §8 and §10–§12 — passes *within* the form, not a separate measurement.
 
 ## A design gets one mandatory revise round — measure, return findings, revise
 
@@ -18,8 +18,8 @@ lever the experiments measured, and the evidence is specifically for **one round
 checkout arm from an S4 correctness gap (2.0 → 3.5) in a single review-and-revise pass
 (`decisions/0011`, `../../experiments/iter-plan/README.md`). Concretely, on a returned design:
 
-1. Measure it — the exit criteria, plus the **subtractive** and **concept-fit** passes below.
-2. Return the findings — a leaked boundary, a concept mismatch, an unowned rule, unpaid seam machinery, an
+1. Measure it — the exit criteria, plus the **things** pass, then the **subtractive** and **concept-fit** passes below.
+2. Return the findings — a missing or made-up object, a tangled relation, a leaked boundary, a concept mismatch, an unowned rule, unpaid seam machinery, an
    unproven coverage claim — as the refined direction, and have the Worker revise. Do this **even when the
    first pass already looks good**: the mandated round is what most improves a design that "looks met", so
    it runs regardless. (If the measurement genuinely surfaces nothing substantial, the round is a
@@ -57,6 +57,9 @@ shown only when the point is to *compare* designs (ranking arms, tracking a desi
 3. Distinguish implementation completion from objective completion.
 4. Treat newly discovered facts as inputs to objective selection, not automatic TODO additions.
 5. Preserve counterevidence: a design cost may be justified.
+6. When the work replaces an existing design, check it against the list of what that design could do and what
+   it protected (`references/discovery.md`, "Entering an existing codebase"). Anything lost without the
+   owner's decision is a finding.
 
 ## Completion rules
 
@@ -71,6 +74,46 @@ Examples:
   edge cases, and that no test merely restates an assignment, a getter, or a language guarantee.
 - "No cycle detected" does not prove responsibilities are coherent.
 - A small duplication can be acceptable evidence of deliberate independence rather than a defect.
+
+## The things pass — is it built from the right objects? (run this first, on every returned design)
+
+It comes first because the other passes take the design's objects as given. A design made of the wrong
+objects can own every rule once, have clean layers, and pass both of them. It also reads well, so a general
+"is this good?" tends to praise it. Do the steps in order and write each answer down
+(`design-principles.md` §0 defines what counts):
+
+1. **Before opening the design**, list the central things from the problem's description alone (T in
+   `measurement.md`): what each is, knows and does.
+2. **Each thing on the list: where is it?** Name the object that holds its state and does its work. "Only an
+   id", "only a record" or "only a view" is a **missing thing**.
+3. **Each object in the design: what is it?** Finish "it is a …" in one sentence without code words, and point
+   to the thing on the list, or to the outside system or caller it connects. If the honest sentence is "it
+   handles / manages / checks …", it is **no thing**. If it is "the … of" another object and nothing more, it is a
+   property of that one, listed as an object by mistake.
+4. **Make the level map** (`design-principles.md` §0) yourself, from the declarations, and only then compare it with the
+   designer's: a link missing from theirs, or given another direction, is a finding. A design's own statement that nothing
+   points up is not evidence. For each violation say which of the two causes it has, the objects used wrongly or the levels
+   designed wrongly; the second goes back as a change of the objects, not of the link. Say each link as a sentence about
+   the problem. Every link up, every sideways link that the object above could have made unnecessary, every link
+   with no sentence, and every stop that only passes the call on is a **tangled relation**. Give the three
+   counts even when nothing is wrong; a reviewer who does not count links does not notice the tangle.
+5. **Write each level's vocabulary**, from the names, parameters and results of its operations. A word that
+   belongs to a level below is **detail heard above its level**; a level with no word of its own **adds nothing**.
+6. **Walk one scenario from start to end.** At every step name the object that does it and the object that
+   may refuse it, and mark whether the step goes through a level's interface or moves between peers inside one. A
+   step around an interface, or a run of steps from peer to peer, is a **tangled relation**. A step nobody does, or a refusal that comes later than it could, is a finding, and usually
+   points at the thing that is missing.
+
+Report counts, each with its citation: missing things, objects that are no thing, tangled relations, details
+heard above their level, steps with no doer. If most objects fail, do not send back a list of repairs. The direction is to start again from the
+list of things, because splitting, merging or layering the wrong objects leaves them wrong.
+
+## The rules check — are the accepted rules kept?
+
+After the things pass, run the checkers of `references/rules-check.md`: objects and levels, architecture, code smells
+and security on a design, and clean code as well on code. Each works from a file of accepted rules with its sources, on a cheap model. Verify every
+finding before it reaches the fix-list. If the things pass says to start again from the list of things, skip this check: it
+would polish objects that are about to go.
 
 ## The subtractive pass (run this on every returned design)
 

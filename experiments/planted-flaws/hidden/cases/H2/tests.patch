@@ -1,0 +1,63 @@
+diff --git a/tests/test_feature_h2.py b/tests/test_feature_h2.py
+new file mode 100644
+index 0000000..7c10e1c
+--- /dev/null
++++ b/tests/test_feature_h2.py
+@@ -0,0 +1,57 @@
++import json
++
++import pytest
++
++from .utils import MockEnvironment, http, mk_config_dir
++
++
++@pytest.fixture
++def run(httpbin):
++    config_dir = mk_config_dir()
++    session = config_dir / 's.json'
++
++    def run(*args, option='--session'):
++        env = MockEnvironment(config_dir=config_dir)
++        flags = [arg for arg in args if arg.startswith('--')]
++        items = [arg for arg in args if arg not in flags]
++        r = http(f'{option}={session}', *flags, httpbin + '/headers', *items, env=env)
++        stored = {h['name']: h['value'] for h in json.loads(session.read_text())['headers']}
++        return r.json['headers'], stored
++
++    run('X-One:1', 'X-Two:2', 'User-Agent:custom')
++    return run
++
++
++def test_forgets_only_named_header(run):
++    sent, stored = run('--forget-header=x-one')
++    assert 'X-One' not in sent and sent['X-Two'] == '2'
++    assert stored == {'X-Two': '2', 'User-Agent': 'custom'}
++    sent, stored = run()
++    assert 'X-One' not in sent and 'X-One' not in stored
++
++
++def test_new_value_wins(run):
++    sent, stored = run('--forget-header=X-One', 'X-One:new')
++    assert sent['X-One'] == 'new' and stored['X-One'] == 'new'
++
++
++def test_unset_and_forgotten(run):
++    sent, stored = run('--forget-header=X-One', 'X-One:')
++    assert 'X-One' not in sent and 'X-One' not in stored
++
++
++def test_default_value_returns(run):
++    sent, stored = run('--forget-header=User-Agent')
++    assert sent['User-Agent'].startswith('HTTPie/')
++    assert 'User-Agent' not in stored
++
++
++def test_several_and_unknown(run):
++    sent, stored = run('--forget-header=X-One', '--forget-header=X-Two', '--forget-header=Nope')
++    assert 'X-One' not in sent and 'X-Two' not in sent and 'Nope' not in sent
++    assert stored == {'User-Agent': 'custom'}
++
++
++def test_read_only_session_keeps_header(run):
++    sent, stored = run('--forget-header=X-One', option='--session-read-only')
++    assert 'X-One' not in sent and stored['X-One'] == '1'

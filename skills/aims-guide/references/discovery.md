@@ -79,8 +79,8 @@ Do not present the user with a catalog of possible future extension points. Deri
 
 ## Entering an existing codebase — learn it before you redesign it
 
-When the task changes code that **already exists** (a redesign, an extraction, a second implementation,
-a refactor), the codebase is ground truth — and most of a design's claims are *claims about that code*,
+When the task changes code or a design that **already exists** (a redesign, a simplification, an extraction,
+a second implementation, a refactor), the codebase is ground truth — and most of a design's claims are *claims about that code*,
 which are checkable. Do not jump to a targeted fix, and do not sketch an abstraction over what you
 *assume* is there. Learn it first, in order:
 
@@ -96,9 +96,14 @@ which are checkable. Do not jump to a targeted fix, and do not sketch an abstrac
    (an *authored editor* with no seed, where you assumed a *seeded generator*).
 4. **Surface the existing problems and debt from the code** — the duplication, coupling, and pain that
    actually justify the change — observed, not guessed.
-5. **Only then design** — and every statement the design makes about the existing code ships with its
+5. **List what the existing design can do and what it protects** — its capabilities and its protections, from
+   its code, tests and records. This applies equally when the existing design is still on paper, and when you
+   start again from a blank page.
+6. **Only then design** — and every statement the design makes about the existing code ships with its
    evidence (the read from step 3) or is labelled **unverified**. An abstraction or boundary may not
    claim to cover a case it has not read.
+7. **Verify that nothing was lost** — go over the list from step 5 against the new design. Whatever is
+   missing goes back in, or is dropped by the owner's decision.
 
 ## Foundational substrate (day zero) — ask, don't guess
 

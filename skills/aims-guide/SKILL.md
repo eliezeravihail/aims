@@ -59,12 +59,14 @@ Two kinds, both first-class:
      user* → root `goals.md`;
   2. **the foundational substrate** — language, core framework, foundational dependencies, seed core
      interfaces; **asked of the user** (step 1), never guessed → root `base-dependencies.md`;
-  3. **a buildable architecture** — module skeleton and concrete signatures *in the chosen language*; you
+  3. **a buildable architecture** — first the things the product is about, what each knows and does and how
+     they relate (`references/design-principles.md` §0); from them the module skeleton and concrete signatures *in the chosen language*; you
      frame and measure buildability, the Worker designs the internals → root `architecture.md` + ADRs.
 
   These are the content a first design must reach, not three gates; a small product may reach all three
   in one pass. **A design that stops at abstract boundaries — no language, no stack, no skeleton — is not
-  met.** That is principles, not a plan, and it is the classic way a design objective fails.
+  met.** That is principles, not a plan, and it is the classic way a design objective fails. So does one built from
+  operations, rules and layers with the product's own things missing, however tidy it looks.
 - **An implementation objective** — implement this capability, conforming to the design already agreed.
   Because the design was reached and judged first, the implementation fills an already-sound shape. The
   deliverable is working, tested code.
@@ -168,7 +170,9 @@ the root records for system context — never by reading the whole project.
 **The plan report (stepped `plan`).** Present a short executive summary for a technical manager, compiled
 from the records this round produced: the objective and why now, the dependencies it rests on, the
 decisions and their rationale, the chosen architecture, and the exit criteria the build will be held to.
-It is a presentation, not a new file. In auto mode there is none — the records are the record.
+It is a presentation, not a new file. In auto mode there is none — the records are the record. When the final design is
+shown to the user, a picture of its level map can go with it (`assets/level_map.py MAP --picture levels.svg`, with
+`--labels` in the user's language). The picture is drawn from the finished map; it is not a step of the design.
 
 ## Operating loop
 
@@ -183,7 +187,8 @@ Read `.aims/state.md` when present, plus only the repository material the curren
   concrete usage scenario first.
 - **Existing codebase:** the code is ground truth. Learn it first — its real substrate, its seams, and the
   implementation of **every case your change claims to touch or unify** (`references/discovery.md`,
-  "Entering an existing codebase").
+  "Entering an existing codebase"). For a redesign, list what the existing design can do and protects, and
+  afterwards verify that nothing was lost.
 
 Ask **one concrete question at a time** about open decisions that could materially change the core
 behavior; externally visible data, identity or ownership; scope; an invariant; lifecycle or failure
@@ -282,13 +287,17 @@ If the Worker finds the objective rests on a false assumption, it stops and retu
 Use `references/review.md`; escalate to `references/review-panel.md` for work that carries an invariant,
 crosses the codebase, or is otherwise high-stakes. **Apply the lens for the objective's Kind:**
 
-- **design** — is the structure right, and is it **buildable**? For a first design: language, core
+- **design** — is it built from the problem's own things (list them yourself *before* opening the design; the
+  things pass, `references/review.md`), is the structure right, and is it **buildable**? For a first design: language, core
   framework, foundational deps, module skeleton and concrete signatures all pinned. Abstract boundaries
   alone are **not met**.
 - **implementation** — correctness and conformance to the agreed design.
 - **add-feature** — against `references/add-feature-principles.md`: behavior preserved where out of scope,
   the change absorbed at a seam rather than scattered, implied interactions re-traced; for a pure refactor,
   the named smell gone. Changes to existing code enter through `/aims-add-feature`.
+
+**Then check the accepted rules**: five cheap checkers, for objects and levels, architecture, code smells, security and clean code, each with its
+own rules file (`references/rules-check.md`). Verify each finding yourself.
 
 Measurement is one instrument: **fill the assessment form** (`references/measurement.md`). Every finding is
 reproduced or cites `file:line`. In the loop show the **fix-list** — the failed items, most severe first —

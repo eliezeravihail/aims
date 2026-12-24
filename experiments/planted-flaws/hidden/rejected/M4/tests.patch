@@ -1,0 +1,60 @@
+diff --git a/mkdocs/tests/feature_m4_tests.py b/mkdocs/tests/feature_m4_tests.py
+new file mode 100644
+index 00000000..7482ab5b
+--- /dev/null
++++ b/mkdocs/tests/feature_m4_tests.py
+@@ -0,0 +1,54 @@
++#!/usr/bin/env python
++
++import os
++import unittest
++
++from mkdocs.commands import build
++from mkdocs.structure import StructureItem
++from mkdocs.structure.files import get_files
++from mkdocs.structure.nav import Navigation, get_navigation
++from mkdocs.tests.base import load_config, tempdir
++
++
++class FeatureTests(unittest.TestCase):
++    @tempdir(files={'index.md': 'a', 'sub/b.md': 'b'})
++    def test_outline(self, docs_dir):
++        nav_cfg = [
++            'index.md',
++            {'Sub': [{'B': 'sub/b.md'}, {'Deep': [{'Ext': 'https://example.org/'}]}]},
++            'https://example.com/',
++        ]
++        cfg = load_config(docs_dir=docs_dir, nav=nav_cfg)
++        nav = get_navigation(get_files(cfg), cfg)
++        self.assertEqual(
++            nav.outline().splitlines(),
++            [
++                'index.md -> ./',
++                'Sub (2 items)',
++                '    sub/b.md -> sub/b/',
++                '    Deep (1 items)',
++                '        Ext -> https://example.org/',
++                'https://example.com/ -> https://example.com/',
++            ],
++        )
++
++    def test_other_items(self):
++        class Other(StructureItem):
++            children = None
++
++            def __init__(self):
++                pass
++
++            def __repr__(self):
++                return 'Other!'
++
++        self.assertEqual(Navigation([Other()], []).outline(), 'Other!')
++        self.assertEqual(Navigation([], []).outline(), '')
++
++    @tempdir(files={'index.md': 'a'})
++    @tempdir()
++    def test_build_logs_outline(self, site_dir, docs_dir):
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir)
++        with self.assertLogs('mkdocs', level='DEBUG') as cm:
++            build.build(cfg)
++        self.assertIn('Navigation:\nindex.md -> ./', '\n'.join(cm.output))

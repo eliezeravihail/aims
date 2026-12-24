@@ -1,0 +1,66 @@
+diff --git a/mkdocs/structure/nav.py b/mkdocs/structure/nav.py
+index 21815fe6..26186119 100644
+--- a/mkdocs/structure/nav.py
++++ b/mkdocs/structure/nav.py
+@@ -109,7 +109,7 @@ class Link(StructureItem):
+ 
+     url: str
+     """The URL that the link points to. The URL should always be an absolute URLs and
+-    should not need to have `base_url` prepended."""
++    should not need to have `base_url` prepended. Empty for a text label."""
+ 
+     children: None = None
+     """Links do not contain children and the attribute is always `None`."""
+@@ -163,6 +163,8 @@ def get_navigation(files: Files, config: MkDocsConfig) -> Navigation:
+ 
+     links = _get_by_type(items, Link)
+     for link in links:
++        if not link.url:
++            continue
+         scheme, netloc, path, query, fragment = urlsplit(link.url)
+         if scheme or netloc:
+             log.debug(f"An external link to '{link.url}' is included in the 'nav' configuration.")
+@@ -201,6 +203,8 @@ def _data_to_navigation(data, files: Files, config: MkDocsConfig):
+             for item in data
+         ]
+     title, path = data if isinstance(data, tuple) else (None, data)
++    if not path:
++        return Link(title, url='')
+     lookup_path = path
+     if (
+         lookup_path.startswith('/')
+diff --git a/mkdocs/themes/mkdocs/base.html b/mkdocs/themes/mkdocs/base.html
+index e8c8c450..741f5704 100644
+--- a/mkdocs/themes/mkdocs/base.html
++++ b/mkdocs/themes/mkdocs/base.html
+@@ -99,6 +99,8 @@
+                                 {%- endfor %}
+                                 </ul>
+                             </li>
++                        {%- elif nav_item.is_link and not nav_item.url %}
++                            <li class="nav-item"><span class="navbar-text">{{ nav_item.title }}</span></li>
+                         {%- else %}
+                             <li class="nav-item">
+                                 <a href="{{ nav_item.url|url }}" class="nav-link{% if nav_item.active %} active" aria-current="page{% endif %}">{{ nav_item.title }}</a>
+diff --git a/mkdocs/themes/mkdocs/nav-sub.html b/mkdocs/themes/mkdocs/nav-sub.html
+index 09a6f62a..8ea43b75 100644
+--- a/mkdocs/themes/mkdocs/nav-sub.html
++++ b/mkdocs/themes/mkdocs/nav-sub.html
+@@ -1,4 +1,6 @@
+-{%- if not nav_item.children %}
++{%- if nav_item.is_link and not nav_item.url %}
++<li><span class="dropdown-item-text">{{ nav_item.title }}</span></li>
++{%- elif not nav_item.children %}
+ <li>
+     <a href="{{ nav_item.url|url }}" class="dropdown-item{% if nav_item.active %} active" aria-current="page{% endif %}">{{ nav_item.title }}</a>
+ </li>
+diff --git a/mkdocs/themes/readthedocs/nav.html b/mkdocs/themes/readthedocs/nav.html
+index c62e3038..7f6ee818 100644
+--- a/mkdocs/themes/readthedocs/nav.html
++++ b/mkdocs/themes/readthedocs/nav.html
+@@ -1,4 +1,4 @@
+-<a class="{% if not nav_item.is_link %}reference internal{% endif %}{% if nav_item.active%} current{%endif%}" {% if nav_item == page %}href="#"{% elif nav_item.is_page or nav_item.is_link %}href="{{ nav_item.url|url }}"{% endif %}>{{ nav_item.title }}</a>
++{% if nav_item.is_link and not nav_item.url %}<span class="nav-label">{{ nav_item.title }}</span>{% else %}<a class="{% if not nav_item.is_link %}reference internal{% endif %}{% if nav_item.active%} current{%endif%}" {% if nav_item == page %}href="#"{% elif nav_item.is_page or nav_item.is_link %}href="{{ nav_item.url|url }}"{% endif %}>{{ nav_item.title }}</a>{% endif %}
+ {%- set navlevel = navlevel + 1 %}
+ {%- if navlevel <= config.theme.navigation_depth
+     and ((nav_item.is_page and nav_item.toc.items

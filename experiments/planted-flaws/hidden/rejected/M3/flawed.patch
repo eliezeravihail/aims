@@ -1,0 +1,18 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..abff6245 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -264,6 +264,13 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+         # Run `config` plugin events.
+         config = config.plugins.on_config(config)
+ 
++        if log.isEnabledFor(logging.DEBUG):
++            for event, methods in config.plugins.events.items():
++                if methods:
++                    origins = config.plugins._event_origins
++                    names = [origins.get(method, '<unknown>') for method in methods]
++                    log.debug(f"Event '{event}' is handled by: {', '.join(names)}")
++
+         # Run `pre_build` plugin events.
+         config.plugins.on_pre_build(config=config)
+ 

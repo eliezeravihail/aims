@@ -1,0 +1,13 @@
+diff --git a/mkdocs/structure/__init__.py b/mkdocs/structure/__init__.py
+index c99b6575..eb039d32 100644
+--- a/mkdocs/structure/__init__.py
++++ b/mkdocs/structure/__init__.py
+@@ -33,4 +33,7 @@ class StructureItem(metaclass=abc.ABCMeta):
+         return [self.parent, *self.parent.ancestors]
+ 
+     def _indent_print(self, depth: int = 0) -> str:
+-        return ('    ' * depth) + repr(self)
++        text = ('    ' * depth) + repr(self)
++        if self.is_section and not self.children:
++            text += ' (empty)'
++        return text

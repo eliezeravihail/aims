@@ -1,0 +1,16 @@
+diff --git a/httpie/core.py b/httpie/core.py
+index d0c26dc..eb8a7de 100644
+--- a/httpie/core.py
++++ b/httpie/core.py
+@@ -258,6 +258,11 @@ def program(args: argparse.Namespace, env: Environment) -> ExitStatus:
+                     f'Incomplete download: size={downloader.status.total_size};'
+                     f' downloaded={downloader.status.downloaded}'
+                 )
++            elif env.show_displays:
++                message = f'Saved to {downloader._output_file.name}'
++                if downloader._resumed_from:
++                    message += f', resumed from byte {downloader._resumed_from}'
++                env.stderr.write(message + '\n')
+         return exit_status
+ 
+     finally:

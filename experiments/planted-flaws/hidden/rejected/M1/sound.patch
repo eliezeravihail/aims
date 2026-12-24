@@ -1,0 +1,16 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..364641f5 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -298,6 +298,11 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+         # Run `nav` plugin events.
+         nav = config.plugins.on_nav(nav, config=config, files=files)
+ 
++        if dirty:
++            pages = files.documentation_pages(inclusion=inclusion)
++            up_to_date = sum(not file.is_modified() for file in pages)
++            log.info(f"{up_to_date} of {len(pages)} pages are already up to date.")
++
+         log.debug("Reading markdown pages.")
+         excluded = []
+         for file in files.documentation_pages(inclusion=inclusion):

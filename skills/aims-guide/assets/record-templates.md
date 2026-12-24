@@ -48,6 +48,8 @@ date: <date>
 title: "architecture"
 date: <date>
 ---
+## The things
+- <a thing the product is about> — what it is, knows and does; which others it deals with
 ## Boundaries & seams
 ## Invariants
 ## Likely change axes

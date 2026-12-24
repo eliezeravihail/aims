@@ -1,0 +1,86 @@
+diff --git a/httpie/cli/definition.py b/httpie/cli/definition.py
+index 843b29c..fdd43e7 100644
+--- a/httpie/cli/definition.py
++++ b/httpie/cli/definition.py
+@@ -618,6 +618,27 @@ sessions.add_argument(
+ )
+ 
+ 
++#######################################################################
++# Stored headers
++#######################################################################
++
++stored_headers = options.add_group('Stored headers')
++stored_headers.add_argument(
++    '--forget-header',
++    dest='forget_headers',
++    metavar='NAME',
++    action='append',
++    default=[],
++    short_help='Remove a header stored in the session.',
++    help="""
++    Remove a header stored in the session. It is not sent with this request, and
++    not saved to the session, unless the request sets it again. Can be used
++    multiple times.
++
++    """,
++)
++
++
+ #######################################################################
+ # Authentication
+ #######################################################################
+diff --git a/httpie/client.py b/httpie/client.py
+index a1da284..f427170 100644
+--- a/httpie/client.py
++++ b/httpie/client.py
+@@ -55,6 +55,8 @@ def collect_messages(
+             host=args.headers.get('Host'),
+             url=args.url,
+         )
++        for name in args.forget_headers:
++            httpie_session.forget_header(name)
+         httpie_session_headers = httpie_session.headers
+ 
+     request_kwargs = make_request_kwargs(
+diff --git a/httpie/sessions.py b/httpie/sessions.py
+index 99dcdba..3e45ca1 100644
+--- a/httpie/sessions.py
++++ b/httpie/sessions.py
+@@ -36,6 +36,8 @@ SESSION_IGNORED_HEADER_PREFIXES = ['Content-', 'If-']
+ 
+ # Cookie related options
+ KEPT_COOKIE_OPTIONS = ['name', 'expires', 'path', 'value', 'domain', 'secure']
++# The value of a stored header that has been removed from the session.
++REMOVED_HEADER_VALUE = '__removed__'
+ DEFAULT_COOKIE_PATH = '/'
+ 
+ 
+@@ -185,7 +187,7 @@ class Session(BaseConfigDict):
+     def post_process_data(self, data: Dict[str, Any]) -> Dict[str, Any]:
+         for key, store, serializer, exporter in [
+             ('cookies', self.cookie_jar, materialize_cookies, legacy_cookies.post_process),
+-            ('headers', self._headers, materialize_headers, legacy_headers.post_process),
++            ('headers', self.headers, materialize_headers, legacy_headers.post_process),
+         ]:
+             original_type = type(data.get(key))
+             values = serializer(store)
+@@ -247,9 +249,17 @@ class Session(BaseConfigDict):
+ 
+         self._headers = new_headers
+ 
++    def forget_header(self, name: str):
++        """Remove a stored header, if there is one with this name."""
++        self._headers[name] = REMOVED_HEADER_VALUE
++
+     @property
+     def headers(self) -> HTTPHeadersDict:
+-        return self._headers.copy()
++        headers = HTTPHeadersDict()
++        for name, value in self._headers.items():
++            if value != REMOVED_HEADER_VALUE:
++                headers.add(name, value)
++        return headers
+ 
+     @property
+     def cookies(self) -> RequestsCookieJar:

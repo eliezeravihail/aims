@@ -1,0 +1,1 @@
+Your part: the check. Review the whole program against the goal, as an experienced engineer who has to live with it. Verify each finding, and fix what holds, without changing what the program does. Then run the program against `SPEC.md` and fix what is wrong. Leave `DESIGN.md` true to the code.

@@ -1,0 +1,77 @@
+diff --git a/mkdocs/tests/build_tests.py b/mkdocs/tests/build_tests.py
+index 4fc1cf4c..11e86d40 100644
+--- a/mkdocs/tests/build_tests.py
++++ b/mkdocs/tests/build_tests.py
+@@ -736,6 +736,9 @@ class BuildTests(PathAssertionMixin, unittest.TestCase):
+         expected_logs = '''
+             WARNING:Doc file 'test/bar.md' contains a link '#a', but there is no such anchor on this page.
+             WARNING:Doc file 'test/foo.md' contains a link 'bar.md#page1-heading', but the doc 'test/bar.md' does not contain an anchor '#page1-heading'.
++            INFO:2 broken anchor links in 2 pages:
++              - test/bar.md: '#a' (no '#a' in test/bar.md)
++              - test/foo.md: 'bar.md#page1-heading' (no '#page1-heading' in test/bar.md)
+         '''
+         with self._assert_build_logs(expected_logs):
+             build.build(cfg)
+@@ -780,6 +783,9 @@ class BuildTests(PathAssertionMixin, unittest.TestCase):
+         expected_logs = '''
+             INFO:Doc file 'test/foo.md' contains a link 'bar.md?test#headingno', but the doc 'test/bar.md' does not contain an anchor '#headingno'.
+             INFO:Doc file 'test/foo.md' contains a link '?test#hi', but there is no such anchor on this page.
++            INFO:2 broken anchor links in 1 pages:
++              - test/foo.md: 'bar.md?test#headingno' (no '#headingno' in test/bar.md)
++              - test/foo.md: '?test#hi' (no '#hi' in test/foo.md)
+         '''
+         with self._assert_build_logs(expected_logs):
+             build.build(cfg)
+@@ -800,6 +806,8 @@ class BuildTests(PathAssertionMixin, unittest.TestCase):
+ 
+         expected_logs = '''
+             INFO:Doc file 'test/foo.md' contains a link '#fnref:2', but there is no such anchor on this page. This seems to be a footnote that is never referenced.
++            INFO:1 broken anchor links in 1 pages:
++              - test/foo.md: '#fnref:2' (no '#fnref:2' in test/foo.md)
+         '''
+         with self._assert_build_logs(expected_logs):
+             build.build(cfg)
+diff --git a/mkdocs/tests/feature_m5_tests.py b/mkdocs/tests/feature_m5_tests.py
+new file mode 100644
+index 00000000..389adc89
+--- /dev/null
++++ b/mkdocs/tests/feature_m5_tests.py
+@@ -0,0 +1,38 @@
++#!/usr/bin/env python
++
++import os
++import unittest
++
++from mkdocs.commands import build
++from mkdocs.tests.base import load_config, tempdir
++
++
++class FeatureTests(unittest.TestCase):
++    FILES = {'a.md': '# A\n\n[x](b.md#nope) [y](#gone)', 'b.md': '# B\n\n[ok](a.md#a) [z](a.md#q)'}
++
++    def _build(self, docs_dir, site_dir, level):
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir, validation={'anchors': level})
++        with self.assertLogs('mkdocs', level='INFO') as cm:
++            build.build(cfg)
++        return [r.getMessage() for r in cm.records if 'broken anchor' in r.getMessage()]
++
++    @tempdir(files=FILES)
++    @tempdir()
++    def test_summary(self, site_dir, docs_dir):
++        expected = (
++            "3 broken anchor links in 2 pages:\n"
++            "  - a.md: 'b.md#nope' (no '#nope' in b.md)\n"
++            "  - a.md: '#gone' (no '#gone' in a.md)\n"
++            "  - b.md: 'a.md#q' (no '#q' in a.md)"
++        )
++        self.assertEqual(self._build(docs_dir, site_dir, 'warn'), [expected])
++
++    @tempdir(files=FILES)
++    @tempdir()
++    def test_ignored(self, site_dir, docs_dir):
++        self.assertEqual(self._build(docs_dir, site_dir, 'ignore'), [])
++
++    @tempdir(files={'a.md': '# A\n\n[x](#a)'})
++    @tempdir()
++    def test_nothing_broken(self, site_dir, docs_dir):
++        self.assertEqual(self._build(docs_dir, site_dir, 'warn'), [])

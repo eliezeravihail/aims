@@ -1,0 +1,54 @@
+diff --git a/mkdocs/tests/feature_m3_tests.py b/mkdocs/tests/feature_m3_tests.py
+new file mode 100644
+index 00000000..38e3d495
+--- /dev/null
++++ b/mkdocs/tests/feature_m3_tests.py
+@@ -0,0 +1,48 @@
++#!/usr/bin/env python
++
++import os
++import unittest
++
++from mkdocs.commands import build
++from mkdocs.plugins import BasePlugin, event_priority
++from mkdocs.tests.base import load_config, tempdir
++
++
++class FeatureTests(unittest.TestCase):
++    @tempdir(files={'index.md': 'a'})
++    @tempdir()
++    def test_lists_handlers_in_running_order(self, site_dir, docs_dir):
++        class First(BasePlugin):
++            def on_files(self, files, config):
++                pass
++
++        class Second(BasePlugin):
++            @event_priority(50)
++            def on_files(self, files, config):
++                pass
++
++            def on_nav(self, nav, config, files):
++                pass
++
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir)
++        cfg.plugins['first'] = First()
++        cfg.plugins['second'] = Second()
++        cfg.plugins._register_event('nav', lambda nav, config, files: None)
++        with self.assertLogs('mkdocs', level='DEBUG') as cm:
++            build.build(cfg)
++        lines = [r.getMessage() for r in cm.records if 'is handled by' in r.getMessage()]
++        self.assertEqual(
++            lines,
++            [
++                "Event 'files' is handled by: second, first",
++                "Event 'nav' is handled by: second, <unknown>",
++            ],
++        )
++
++    @tempdir(files={'index.md': 'a'})
++    @tempdir()
++    def test_silent_by_default(self, site_dir, docs_dir):
++        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir)
++        with self.assertLogs('mkdocs', level='INFO') as cm:
++            build.build(cfg)
++        self.assertNotIn('is handled by', ''.join(cm.output))

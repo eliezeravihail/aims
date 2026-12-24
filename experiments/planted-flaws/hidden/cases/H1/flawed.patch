@@ -1,0 +1,30 @@
+diff --git a/httpie/models.py b/httpie/models.py
+index a0a68c8..6a4cbfa 100644
+--- a/httpie/models.py
++++ b/httpie/models.py
+@@ -95,11 +95,25 @@ class HTTPResponse(HTTPMessage):
+         # data['Headers time'] = str(round(time_to_parse_headers, 5)) + 's'
+         # data['Body time'] = str(round(time_since_headers_parsed, 5)) + 's'
+         data[ELAPSED_TIME_LABEL] = str(round(time_elapsed, 10)) + 's'
++        data['Outcome'] = self.outcome
+         return '\n'.join(
+             f'{key}: {value}'
+             for key, value in data.items()
+         )
+ 
++    @property
++    def outcome(self) -> str:
++        """Return what the status code says about the request."""
++        status = self._orig.status_code
++        if 300 <= status <= 399:
++            return 'redirect'
++        elif 400 <= status <= 499:
++            return 'client error'
++        elif 500 <= status <= 599:
++            return 'server error'
++        else:
++            return 'ok'
++
+     @property
+     def version(self) -> str:
+         """

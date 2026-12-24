@@ -1,0 +1,46 @@
+diff --git a/mkdocs/commands/build.py b/mkdocs/commands/build.py
+index f111bcdc..50106605 100644
+--- a/mkdocs/commands/build.py
++++ b/mkdocs/commands/build.py
+@@ -298,6 +298,8 @@ def build(config: MkDocsConfig, *, serve_url: str | None = None, dirty: bool = F
+         # Run `nav` plugin events.
+         nav = config.plugins.on_nav(nav, config=config, files=files)
+ 
++        log.debug(f"Navigation:\n{nav.outline()}")
++
+         log.debug("Reading markdown pages.")
+         excluded = []
+         for file in files.documentation_pages(inclusion=inclusion):
+diff --git a/mkdocs/structure/nav.py b/mkdocs/structure/nav.py
+index 21815fe6..fafab923 100644
+--- a/mkdocs/structure/nav.py
++++ b/mkdocs/structure/nav.py
+@@ -38,9 +38,28 @@ class Navigation:
+     def __str__(self) -> str:
+         return '\n'.join(item._indent_print() for item in self)
+ 
++    def outline(self) -> str:
++        """Return an indented text tree that describes every item of the navigation."""
++        return '\n'.join(self._outline_lines(self.items))
++
++    def _outline_lines(self, items: list, depth: int = 0) -> Iterator[str]:
++        for item in items:
++            yield '    ' * depth + self._describe(item)
++            yield from self._outline_lines(item.children or [], depth + 1)
++
+     def __iter__(self) -> Iterator:
+         return iter(self.items)
+ 
++    def _describe(self, item: StructureItem) -> str:
++        """Return a one-line description of the item, without its children."""
++        if isinstance(item, Section):
++            return f"{item.title} ({len(item.children)} items)"
++        elif isinstance(item, Page):
++            return f"{item.file.src_uri} -> {item.file.url}"
++        elif isinstance(item, Link):
++            return f"{item.title or item.url} -> {item.url}"
++        return repr(item)
++
+     def __len__(self) -> int:
+         return len(self.items)
+ 

@@ -26,7 +26,8 @@ a typed measurement has nowhere to hide from the architecture question when the 
 
 ### design — *is this the right structure?*
 - **Deliverable:** an architecture/shape for the capability — often with no working feature yet.
-- **Measure:** does each truth live in exactly one place; is each invariant owned once; are boundaries
+- **Measure:** first, is it built from the problem's own things, with relations that can be followed (the
+  things pass, `references/review.md`); then: does each truth live in exactly one place; is each invariant owned once; are boundaries
   drawn on the real change axes; has any structural assumption already been *falsified* by the product;
   is anything built for a future with no present force?
 - **Fill the assessment form** (`references/measurement.md`) — do **not** free-associate a fresh
@@ -40,7 +41,7 @@ a typed measurement has nowhere to hide from the architecture question when the 
   quotation, is not a measurement.
 - **Evidence:** design reasoning and fit-to-forces — **not** tests (a design objective may have no
   runnable code). Check that the design's *claims* match what exists, but measure the shape.
-- **Look for:** absent or split ownership, over- and under-abstraction, an unfalsified or now-false
+- **Look for:** a central thing with no object, an object that is no thing, tangled relations, absent or split ownership, over- and under-abstraction, an unfalsified or now-false
   assumption, speculative generality. *(This is the blind design-judge lens from the pilots.)*
 - **Three standing rules** (borrowed from that judge, and the usual way a design review goes wrong):
   **length is not a merit** — a longer design is not a better one, prose volume is the main distortion;
@@ -144,7 +145,7 @@ no subagents**; take each lens in turn. Only in `auto` mode may the roles be spa
 independent contexts when no human is watching). The reproduce-or-cite rule is what keeps an inline
 measurement honest — not a process boundary.
 
-Roles, in value order:
+Roles, in value order (for a `design` deliverable, the things pass from `review.md` comes before all of them):
 
 1. **Probe reviewer (the one that surfaces real defects).** Writes *adversarial probes* against each
    exit criterion and each invariant/boundary — especially the paths the tests don't exercise — and

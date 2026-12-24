@@ -22,6 +22,7 @@ Enter the `aims-guide` skill and run **only the PLAN phase** (operating-loop ste
   executive summary compiled from the objective and the filed records (dependencies, decisions and
   their rationale, chosen architecture, exit criteria) — so the user can read the round's reasoning,
   inspect or edit the objective, and comment before anything is built. It is a presentation, not a new
-  stored file: the substance already lives in the records. Then tell them to run the build command.
+  stored file: the substance already lives in the records. A picture of the design's level map can go with
+  it (`assets/level_map.py` in the skill's folder). Then tell them to run the build command.
 
 $ARGUMENTS
