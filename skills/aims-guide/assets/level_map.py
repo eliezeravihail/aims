@@ -5,7 +5,7 @@
     ... --labels "down,sideways,up,skip,outside"          the picture's legend in the reader's language
 
 MAP is a text or Markdown file holding the map in the form the section shows: lines of levels ("1 the shop    Shop, Till",
-and one that starts with "outside"), then lines of links ("Shop (1) → Order (2)    orders: list[Order]").
+one that starts with "outside", one with "shared"), then lines of links ("Shop (1) → Order (2)    orders: list[Order]").
 """
 import argparse
 import re
@@ -14,16 +14,16 @@ from collections import Counter
 from html import escape
 from pathlib import Path
 
-LEVEL = re.compile(r"^\s*(\d+|outside)\s+(\S.*?)(?:\s{2,}|\t)(\S.*)$")
-OUTSIDE = re.compile(r"^\s*outside\s+(\S.*)$")
-LINK = re.compile(r"^\s*(.+?)\s*\((\d+|outside)\)\s*(?:→|->)\s*(.+?)\s*\((\d+|outside)\)\s*(.*)$")
+LEVEL = re.compile(r"^\s*(\d+)\s+(\S.*?)(?:\s{2,}|\t)(\S.*)$")
+UNNUMBERED = re.compile(r"^\s*(outside|shared)\s+(\S.*)$")
+LINK = re.compile(r"^\s*(.+?)\s*\((\d+|outside|shared)\)\s*(?:→|->)\s*(.+?)\s*\((\d+|outside|shared)\)\s*(.*)$")
 KINDS = {"down": "#7a8794", "sideways": "#d98200", "up": "#d1242f", "skip": "#8250df", "outside": "#9db4c9"}
 QUIET = ("down", "outside")
 BAND, GAP, BOX, CELL = 88, 62, 40, 150
 
 
 def read(text):
-    """The levels, top first, as (number or "outside", name, objects); and the links as (from, to, stated levels, note)."""
+    """The levels, top first, as (number, "outside" or "shared", name, objects); and the links as (from, to, stated levels, note)."""
     levels, links = [], []
     for line in text.splitlines():
         if link := LINK.match(line):
@@ -32,8 +32,8 @@ def read(text):
         elif level := LEVEL.match(line):
             number, name, objects = level.groups()
             levels.append((number, name, names(objects)))
-        elif outside := OUTSIDE.match(line):
-            levels.append(("outside", "outside", names(outside[1])))
+        elif unnumbered := UNNUMBERED.match(line):
+            levels.append((unnumbered[1], unnumbered[1], names(unnumbered[2])))
     return sorted(levels, key=rank), links
 
 
@@ -42,14 +42,14 @@ def names(text):
 
 
 def rank(level):
-    return float("inf") if level[0] == "outside" else int(level[0])
+    return int(level[0]) if level[0].isdigit() else float("inf")
 
 
 def direction(start, end):
-    """From the two level numbers and nothing else."""
-    if end == "outside":
+    """From the two places and nothing else."""
+    if "outside" in (start, end):
         return "outside"
-    if start == "outside":
+    if start == "shared":
         return "up"
     steps = int(end) - int(start)
     return "up" if steps < 0 else "sideways" if steps == 0 else "down" if steps == 1 else "skip"
@@ -71,13 +71,17 @@ def check(levels, links):
         if stated != (home[start], home[end]):
             faults.append(f"{start} → {end}: the link gives levels {stated[0]} and {stated[1]}, "
                           f"the list gives {home[start]} and {home[end]}")
-        directed.append((start, end, direction(home[start], home[end]), note))
+        if home[end] != "shared":
+            directed.append((start, end, direction(home[start], home[end]), note))
     linked = {name for start, end, *_ in links for name in (start, end)}
-    faults += [f"{name} has no link" for name in home if name not in linked]
+    faults += [f"{name} has no link" for name in home if name not in linked and home[name] != "shared"]
     return directed, faults
 
 
 def picture(levels, links, labels):
+    levels = [level for level in levels if level[0] != "shared"]
+    drawn = {name for *_, objects in levels for name in objects}
+    links = [link for link in links if link[0] in drawn]
     width = max(760, 40 + CELL * max(len(objects) for *_, objects in levels))
     spots = {}
     for row, (_, _, objects) in enumerate(levels):

@@ -86,33 +86,43 @@ cure it; the first two items of §0 are about exactly this.
   written as text; nobody has to draw it or show it to the owner. Make it before the design is handed over, and again after
   every change of an object or a link.
   1. **Levels.** Number them from the top, one line each: what this level speaks of, then its objects. The whole stands
-     above its parts. What is outside the system goes on a line of its own at the bottom. Every object has one place, given
-     by what it is, never chosen to make a link come out right.
+     above its parts. A thing with a life of its own that others refer to, and that knows none of them (a product that order
+     lines name), stands below them all. If it does know one of them, it cannot stand there, and one of the two links has to
+     go. Every object has one place, given by this and never chosen to make a link come out right. Two lines have no number.
+     `outside`: what is not part of the system, with the interfaces the system reaches it through. `shared`: the plain words
+     every level uses, which are values or fixed facts that hold no rule about the others and know none of them
+     (an amount, a date, a city). An object with a life of its own is never shared, and neither is its identifier.
   2. **Links.** Go object by object through the declarations, not through memory or through what the text claims about
      itself. A field, a parameter, a result, a call, a created object and a *stored identifier* of another object are all
      links. Write each as `from (level) → to (level)`, with the declaration it was read from.
   3. **Direction, from the numbers alone.** To a higher number: down. The same number: sideways. To a lower number: up.
-     More than one level down: a skip. No argument changes a direction; an argument only says why a link stays.
+     More than one level down: a skip. A link with `outside` is counted apart, and a link to a shared word is not listed.
+     No argument changes a direction; an argument only says why a link stays.
   4. **Read the result.** Up: remove it. Sideways: the need, in one sentence, or give the work to the object above. Skip: fine
      unless it goes around an interface that keeps a rule. A level with nothing to say of its own, an object that fits on
      no level or on two, an object that nearly every link touches: suspect the object, not the link.
 
   ```
-  1 the shop          Shop
-  2 one order         Order, Customer
-  3 inside an order   Line, Payment
-  outside             Bank
+  1 the shop            Shop
+  2 one order           Order
+  3 inside an order     Line, Payment, Refund
+  4 what is sold        Product
+  outside               Bank
+  shared                Money, City
 
-  Shop (1) → Order (2)       orders: list[Order]            down
-  Order (2) → Line (3)       lines: list[Line]              down
-  Order (2) → Customer (2)   customer: CustomerId           sideways: an order is always somebody's
-  Payment (3) → Order (2)    order: OrderId                 UP: the order knows its payments; drop the field
-  Payment (3) → Bank (outside)   bank: Bank                 outside
+  Shop (1) → Order (2)          orders: list[Order]        down
+  Order (2) → Line (3)          lines: list[Line]          down
+  Order (2) → Payment (3)       payments: list[Payment]    down
+  Order (2) → Refund (3)        refunds: list[Refund]      down
+  Line (3) → Product (4)        product: ProductId         down
+  Refund (3) → Payment (3)      payment: PaymentId         sideways: a refund gives back one payment
+  Payment (3) → Order (2)       order: OrderId             UP: the order holds its payments; drop the field
+  Payment (3) → Bank (outside)  bank: Bank                 outside
   ```
 
   `python3 <this skill's folder>/assets/level_map.py MAP` reads a map in this form (two or more spaces before a level's objects),
   works the directions out again and names what is not simply down, and every object left without a place or a link. It cannot
-  see a link that was not written.
+  see a link that was not written. Run it on the map, and fix what it says about the map itself first.
 - **Encapsulation behind an exposed interface — the primary discipline.** A module exposes an interface
   outward and hides its internals, so it is maintained and changed independently without breaking its
   callers. Build in **small, well-bounded parts** — what keeps a design tractable to write, review, and

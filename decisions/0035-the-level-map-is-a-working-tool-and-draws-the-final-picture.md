@@ -13,6 +13,8 @@ checks a map in that form and, on request, draws it for the user. The picture is
 
 **Why.** A direction taken from numbers cannot be argued away, and one source for the check and the picture cannot disagree with itself.
 
+Tried on existing designs with a cheap model (`experiments/rules-check/README.md`), it found the link the design denied.
+
 **Limits.** The tool sees only links that were written. The placing of the objects is a judgement. The effect on a new design
 has not been tested.
 

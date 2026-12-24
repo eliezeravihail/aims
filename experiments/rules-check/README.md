@@ -59,3 +59,19 @@ compared with the code; the rest were judged from the report. None was plainly f
 - **Still not found.** No checker said that the rejected designs were built from the wrong objects.
 - **Still reported twice or three times.** A list written in two modules, states kept as text, a failure returned as a value. The rules
   that caught them now name one owner (S6, S15, C9 and others). This last change was not run.
+
+# The level map: does it show violations that a design denies?
+
+A cheap model wrote the level map of three of the designs from the text of `design-principles.md` §0, with no hint.
+
+- **Accepted design.** It says "up: none" and "sideways: four". The map gave three links up and seven sideways, the known one
+  (something handed in that stores the identifier of the session above it) among them, and in a second run four and five.
+- **Rejected design 1.** Nothing up or sideways. Its map is tidy because it is made of layers of operations: the map does not
+  replace the things pass.
+- **Cargo control.** Ten up and 23 skips at first, mostly noise. Connections to the outside and shared plain words were then counted
+  apart: four up, six skips. Three of the four pointed at a voyage, which had been placed beside the cargo. With the rule that an
+  independent thing stands below those that refer to it, applied by hand to the same map, one remains.
+- **Hiding a violation.** Moving the session below in the accepted design's map, by hand, raised the links up from four to five.
+
+**Limits.** One or two runs per design. Placing differs between runs, and so do the counts: compare the named links, not the numbers.
+Not tested: whether a designer who makes the map produces a cleaner design.
