@@ -1,9 +1,9 @@
 # The measurement instrument — one form, everywhere
 
-**All measurement in aims is this one form** — the in-loop review (`SKILL.md` step 5), the standalone
-`/aims-review`, and any comparison of designs fill the same form. It does not define correctness; it *reads*
-`references/design-principles.md` and turns "does this item hold" into a number. There is exactly one
-instrument; what differs is only the projection shown (below).
+**All measurement of one design in aims is this one form** — the in-loop review (`SKILL.md` step 5) and the standalone
+`/aims-review` fill the same form. A comparison of designs starts with *The object reading* (below), and comes to the form when that does not decide. It does not define correctness; it *reads*
+`references/design-principles.md` and turns "does this item hold" into a number. What
+differs is only the projection shown (below).
 
 ## The structure — chapters are rows, items are sub-checks
 
@@ -87,9 +87,9 @@ same applicable set** and their grades are directly comparable. Grades across *d
 - **Building / in-loop (default):** the **fix-list** — only the failed items, sorted most-severe-first,
   each with its citation and the direction to fix it. **No aggregate score shown** — a device so the Worker
   fixes content, not a number (`decisions/0014`), not a principle. The scores exist underneath.
-- **Comparing designs (ranking arms):** lead with the **§0–§14 rubric grade**, scored from the **code** —
+- **Comparing designs (ranking arms):** first the *object reading* (below). When none of its rows separates the designs, the **§0–§14 rubric grade**, scored from the **code** —
   the design's actual structure, never what it says about itself. The weighted-list grade + S-gate (above) is
-  the design measure and the lead; a design is good to the degree it holds §0–§14, and nothing else ranks it.
+  the design measure here; a design is good to the degree it holds §0–§14, and nothing else ranks it.
   - **A correctness gate is a floor, not a ranking signal.** Did the arm ship a wrong number on a hidden
     probe? Any fail BLOCKS that arm — but *passing earns nothing*. Tests are behavior, and behavior is
     achievable by any design: a type-switch and a polymorphic engine pass the **identical** suite while
@@ -122,6 +122,39 @@ the design's recited language** ("subtractive pass", "concept-fit", "value objec
 code, not the self-description, it cannot be captured by a design that merely recites the checklist — it is
 **the rubric measured honestly**, and it is what separated two identical-passing designs **43 vs 16** in
 `../../experiments/improve-2026-09/bp14-design-rubric/`. It breaks ties when the two rubric judges split.
+
+## The object reading — comparing designs by §0
+
+It asks what §0 asks: are the objects the real things, are the relations few and downward, does each level speak its own language, does the
+work flow through the interfaces. It counts what can be pointed at and gives no grade.
+
+**The fixed list comes first**, written from the problem alone before any design is opened, and it is the same for all of them: the
+**things** (T1, T2 …; those that have a state and rules of their own), the **needs** (N1 …; the problem's own numbered items if it has them),
+and three walks through the problem from beginning to end, cut into **steps** (S1.1 …), of which some must be refusals, a restart, or
+something from outside.
+
+**The reading** is one line per item, `kind name: verdict | evidence`; the evidence is a short quotation or the place.
+
+| line | verdict |
+|---|---|
+| `thing T1` | `ok`: an object holds its state and does its work. `missing`: it is only an identifier, a record others act on, or a view, or is not there |
+| `object NAME`, for every declared one | `thing`; `value`; `outside` (a connection that decides nothing); `property` (only said of another object, but set beside it); `no-thing` (a topic's operations, a rule or a step made into a class) |
+| `need N1` | `ok`: an operation or a stated duty serves it. `missing` |
+| the level map (§0), without the values | up is counted from the map. `link A → B`, for each sideways one and each skip round an interface that keeps a rule: `needed` with the need in one sentence, `needless`, `bypass` |
+| `word Class.operation` | `heard`: its name, parameter or result says what a lower level is made of |
+| `step S1.1` | `ok` and which object does it; `no-doer`; `late`: refused later than someone who knew enough could have; `bypass`; `pass-on`: through two or more objects that only hand it on |
+
+When the reader hesitates the verdict is `ok`: a fault is only what can be shown. The reader does not know which design is whose, or what
+anyone thought of it. Each design is read **twice, by separate agents** (a cheaper model does), and
+`assets/design_reading.py A1 A2 --against B1 B2` adds up and compares.
+
+**The rows are in order, and are not averaged:** things without an object, objects that are no thing, needs not served, links that break
+the levels, details heard above their level, steps that go wrong. The first row in which *every* reading of one design is better than *every*
+reading of the other decides. A tidy map does not make up for wrong objects: a design of topics' operations has few links and
+none upward. When no row separates them, say that; then the form.
+
+**What it cannot see:** whether the names are good, whether an object is too large, whether the fixed list is right. The person who knows
+the problem reads the list before the designs are read.
 
 ## Building with the same form
 
