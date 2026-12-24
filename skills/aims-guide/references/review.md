@@ -57,6 +57,9 @@ shown only when the point is to *compare* designs (ranking arms, tracking a desi
 3. Distinguish implementation completion from objective completion.
 4. Treat newly discovered facts as inputs to objective selection, not automatic TODO additions.
 5. Preserve counterevidence: a design cost may be justified.
+6. When the work replaces an existing design, check it against the list of what that design could do and what
+   it protected (`references/discovery.md`, "Entering an existing codebase"). Anything lost without the
+   owner's decision is a finding.
 
 ## Completion rules
 

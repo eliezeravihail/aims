@@ -185,7 +185,8 @@ Read `.aims/state.md` when present, plus only the repository material the curren
   concrete usage scenario first.
 - **Existing codebase:** the code is ground truth. Learn it first — its real substrate, its seams, and the
   implementation of **every case your change claims to touch or unify** (`references/discovery.md`,
-  "Entering an existing codebase").
+  "Entering an existing codebase"). For a redesign, list what the existing design can do and protects, and
+  afterwards verify that nothing was lost.
 
 Ask **one concrete question at a time** about open decisions that could materially change the core
 behavior; externally visible data, identity or ownership; scope; an invariant; lifecycle or failure
