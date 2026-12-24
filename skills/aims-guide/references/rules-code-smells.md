@@ -1,55 +1,18 @@
 # Code smells: rules for review
 
-These rules cover how responsibility, data and knowledge are spread over classes, modules and functions: behaviour in the wrong place, the same knowledge kept twice, coupling, conditionals on type, and abstraction nobody needs. A smell is a sign that calls for a look, so report a violation only when the evidence named in the rule can be quoted, and drop it when a listed exception fits.
+These rules cover signs of decay in how responsibility, data and knowledge are spread over classes, modules and functions: too much in one class, the same knowledge kept twice, repeated choices on type, missing types, loose state, coupling, and structure nobody needs. A smell is a sign that calls for a look, so report a violation only when the evidence named in the rule can be quoted, and drop it when a listed exception fits.
 
-## A. Responsibility in the wrong place
+Neighbours. The O rules (`rules-objects.md`) own how one object is built and used: behaviour kept away from its data, type tests, open or shared data, private access, substitution, pass-through levels, and interfaces with one implementation. The A rules (`rules-clean-architecture.md`) own modules, layers and aggregates. The C rules (`rules-clean-code.md`) own function bodies, names, errors, comments and tests. If you hold both files and a rule here and an O rule fit the same fault, report the O rule only, unless it names another owner.
 
-### S1 Feature Envy
-**Rule.** Put a computation or decision on the object that owns the data it uses.
-**Violation.** A method reads several fields or getters of one other object and few or none of its own, then calculates or decides from them. Lanza and Marinescu's strategy combines three signs: more than a "few" foreign attributes used, under one third of the attributes used belong to the method's own class, and the foreign ones come from few classes. Their "few" is 2 to 5, as quoted in PMD's source; PMD's metric notes call more than 3 per operation suspicious. In a design: a service operation whose stated steps only read and judge one object's data.
-**Not a violation.** Behaviour kept apart on purpose so it can vary (Strategy, Visitor). Mapping, serialising or displaying an object at a boundary. A function that combines data from several objects, none of which owns the result. Passing values on without deciding anything. One or two reads.
-**Fix.** Move Method (Move Function); Extract Method first if only part of the method is envious.
-**Example.**
-```python
-# bad
-class Checkout:
-    def line_total(self, line):
-        return line.price * line.quantity * (1 - line.discount)
-# good
-class OrderLine:
-    def total(self):
-        return self.price * self.quantity * (1 - self.discount)
-```
-**Applies to.** both
-**Severity.** high
-**Source.** Fowler and Beck, *Refactoring*, as catalogued by M. Jerzyk, [Feature Envy](https://github.com/Luzkan/smells/blob/main/content/smells/feature-envy.md); PMD, [JavaMetrics](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/metrics/JavaMetrics.java) and [GodClassRule](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/rule/design/GodClassRule.java). The one-third limit and the Strategy/Visitor exception were seen only as search extracts.
+The numbers S1, S2, S11, S25, S28 and S29 are retired and are not used again.
 
-### S2 Data Class (Anemic Domain Model, Fate over Action)
-**Rule.** Give an object that has rules the operations that enforce them. Do not leave it as fields that other code reads, judges and changes.
-**Violation.** Two things together. (1) The type has only fields, getters and setters. PMD's test: under one third of its public methods do real work, it has more than 3 public fields plus accessors, and its complexity is low. (2) Code outside the type checks its state, computes from it or changes it. Quote that outside code. In a design: an entity listed with attributes only, while a "service" or "manager" lists its rules and state changes.
-**Not a violation.** Immutable value records, transfer objects, request and response shapes, configuration, event payloads, query results, and rows inside a persistence layer. Programs written as pure functions over immutable data, if each rule lives in one place. A type with only sign (1): there is no violation without the misplaced behaviour.
-**Fix.** Move Method into the class; Encapsulate Field; Remove Setting Method.
-**Example.**
-```python
-# bad
-if loan.status == "open" and loan.renewals < 2:    # in LoanService
-    loan.renewals += 1
-# good
-class Loan:
-    def renew(self):
-        if self.status != "open" or self.renewals >= 2:
-            raise RenewalRefused()
-        self.renewals += 1
-```
-**Applies to.** both
-**Severity.** high
-**Source.** Jerzyk, [Fate over Action](https://github.com/Luzkan/smells/blob/main/content/smells/fate-over-action.md); PMD, [DataClassRule](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/rule/design/DataClassRule.java) and its [description](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/resources/META-INF/pmd/category/java/design.xml).
+## A. Too much in one place
 
 ### S3 Large Class (God Class, Blob)
 **Rule.** Split a class that centralises unrelated work or runs other classes by handling their data.
 **Violation.** Methods fall into two or more groups that share no fields, or one class makes most decisions while its collaborators only hold data. Name the groups or the collaborators. Size supports the case. Default limits differ: public methods over 20 (Pylint), methods over 35 (SonarJava), fields over 15 (PMD) or 20 (SonarJava). PMD's God Class, after Lanza and Marinescu, needs all three of: total complexity of 47 or more, more than 5 foreign attributes used, and under one third of method pairs sharing a field.
 **Not a violation.** Size alone. A facade that only delegates. A broad but cohesive type, such as a collection or matrix. Generated code, parsers and test classes. A class that wires the application together.
-**Fix.** Extract Class, one per group; Extract Subclass; Move Method to the data holders.
+**Fix.** Extract Class, one per group; Replace Type Code with Subclasses; Move Function to the data holders.
 **Example.**
 ```text
 # bad
@@ -103,8 +66,8 @@ def charge_stay(r): check_dates(r); charge(r.card, r.nights * r.rate)
 ### S6 Duplicated Knowledge (Don't Repeat Yourself)
 **Rule.** State each business rule, limit, list of allowed values and format in one authoritative place, whatever form it takes.
 **Violation.** The same decision appears twice or more, even in different wording or structure: a limit in a validator and again in a query, a status list in two modules, a formula in code and again in a report. Quote both places and say what must change in both. Two copies are enough. For plain strings, Sonar's S1192 reports from 3 uses of a literal of 5 or more characters.
-**Not a violation.** Equal values with different meanings, such as a 14-day loan and a 14-day password expiry. A client-side check repeated on the server, if both come from one definition or the server is named as the authority. Expected values in tests. Text in log messages.
-**Fix.** Extract Function or Extract Constant and refer to it; Move Function to the owner; derive one form from the other.
+**Not a violation.** Code that relies on an order another function happens to give: that is O16. Equal values with different meanings, such as a 14-day loan and a 14-day password expiry. A client-side check repeated on the server, if both come from one definition or the server is named as the authority. Expected values in tests. Text in log messages.
+**Fix.** Extract Function, or name the value as a constant, and refer to it; Move Function to the owner; derive one form from the other.
 **Example.**
 ```python
 # bad
@@ -116,7 +79,7 @@ class Member:
 ```
 **Applies to.** both
 **Severity.** high
-**Source.** SonarJava, [S1192](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1192.html); PMD, [CPD guide](https://github.com/pmd/pmd/blob/main/docs/pages/pmd/userdocs/cpd/cpd.md), on copies drifting apart. The principle is Hunt and Thomas, *The Pragmatic Programmer*, seen only in search extracts.
+**Source.** SonarJava, [S1192](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1192.html); PMD, [CPD guide](https://github.com/pmd/pmd/blob/main/docs/pages/pmd/userdocs/cpd/cpd.md), on copies drifting apart. The principle is Hunt and Thomas, *The Pragmatic Programmer*, seen only in search extracts. *97 Things Every Programmer Should Know*, [Don't Repeat Yourself](https://raw.githubusercontent.com/97-things/97-things-every-programmer-should-know/master/en/thing_30/README.md). M. Fowler, [Avoiding Repetition](https://martinfowler.com/ieeeSoftware/repetition.pdf).
 
 ### S7 Shotgun Surgery (Solution Sprawl)
 **Rule.** Let one likely change be made in one place.
@@ -135,7 +98,7 @@ class Member:
 ### S8 Oddball Solution
 **Rule.** Solve one recurring problem one way across the system.
 **Violation.** Two mechanisms for the same job sit side by side with no reason given, such as two retry schemes, two ways to report failure from the same layer, or one module opening its own connection while the rest use an adapter. Point to both.
-**Not a violation.** A migration in progress that is stated as such. Different needs that are visible, such as streaming and batch. A difference the design explains. A difference in naming or layout only.
+**Not a violation.** A migration in progress that names the way to be kept and who or what will finish it (an owner, a date, an issue). Different needs that are visible, such as streaming and batch. A difference the design explains. A difference in naming or layout only.
 **Fix.** Substitute Algorithm so all use the better one; Unify Interfaces with Adapter.
 **Example.**
 ```python
@@ -147,13 +110,13 @@ def find_guest(id):
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Jerzyk, [Oddball Solution](https://github.com/Luzkan/smells/blob/main/content/smells/oddball-solution.md), after Kerievsky, *Refactoring to Patterns*.
+**Source.** Jerzyk, [Oddball Solution](https://github.com/Luzkan/smells/blob/main/content/smells/oddball-solution.md), after Kerievsky, *Refactoring to Patterns*. [Software Engineering at Google, ch. 15, Deprecation](https://abseil.io/resources/swe-book/html/ch15.html).
 
 ### S9 Alternative Classes with Different Interfaces
 **Rule.** Give classes that play the same role the same operations.
 **Violation.** Two or more classes do the same job for the same callers but with different method names, argument orders or result types, so callers must know which one they hold.
 **Not a violation.** Classes from different libraries that you do not control; report only the lack of an adapter, if callers handle both. Classes with similar names but different jobs. Classes never used in place of one another.
-**Fix.** Rename Method (Change Function Declaration); Move Function; Extract Superclass or a shared interface.
+**Fix.** Change Function Declaration; Move Function; Extract Superclass or a shared interface.
 **Example.**
 ```python
 # bad
@@ -172,7 +135,7 @@ class SmsNotice:   def send(self, member, text)
 ### S10 Repeated Switches (Switch Statements)
 **Rule.** Make the choice on a given kind or status once.
 **Violation.** The same set of cases, on the same field, is tested in two or more places by `if/elif`, `switch`, `match` or parallel lookup tables. Quote at least two. Wake accepts the first and objects at the second. In a design: several operations described as "depends on the type of X" with the same list of types.
-**Not a violation.** A single switch. A switch in a factory or parser that selects the class to build. A switch over simple values with simple actions. Exhaustive matching on a closed set of variants that the compiler checks, where that is the style of the language; then list the sites and rate it low.
+**Not a violation.** A single switch. A switch in a factory or parser that selects the class to build. A switch over simple values with simple actions. Exhaustive matching on a closed set of variants that the compiler checks, where that is the style of the language; then list the sites and rate it low. A type test made in one place only: that is O23.
 **Fix.** Replace Conditional with Polymorphism; Replace Type Code with Subclasses, State or Strategy; one lookup table that holds all the facts per case.
 **Example.**
 ```python
@@ -187,28 +150,11 @@ class GuestPlan:  fee = 10; limit = 1
 **Severity.** high
 **Source.** Jerzyk, [Conditional Complexity](https://github.com/Luzkan/smells/blob/main/content/smells/conditional-complexity.md), tracing Fowler 1999 and 2018, Mäntylä and Wake. The factory exception was seen only as a search extract.
 
-### S11 Type Tests (Missing Hierarchy, Unexploited Encapsulation)
-**Rule.** Call an operation on the object. Do not ask what class it is and then act for it.
-**Violation.** Code uses `isinstance`, `instanceof`, a downcast or a class-name comparison to choose behaviour among types you own. The Designite detector reports a method that tests 2 or more such types. In a design: a caller that takes a general interface but whose steps name its implementations.
-**Not a violation.** Tests on values arriving from outside, such as decoded JSON. Equality methods. Exception handlers. Serialisers. Pattern matching on a sealed set, as in S10. Types from a library you cannot extend. If the same test is repeated in several places, report S10 only.
-**Fix.** Replace Conditional with Polymorphism; Move Method; Extract Superclass if no common type exists.
-**Example.**
-```python
-# bad
-if isinstance(room, Suite): price = room.rate + room.lounge_fee
-elif isinstance(room, Dorm): price = room.bed_rate
-# good
-price = room.price()
-```
-**Applies to.** both
-**Severity.** high
-**Source.** Suryanarayana, Samarthyam and Sharma's design smells as implemented in DesigniteJava, [HierarchySmellDetector](https://github.com/tushartushar/DesigniteJava/blob/master/src/Designite/smells/designSmells/HierarchySmellDetector.java) and [EncapsulationSmellDetector](https://github.com/tushartushar/DesigniteJava/blob/master/src/Designite/smells/designSmells/EncapsulationSmellDetector.java).
-
 ### S12 Combinatorial Explosion
 **Rule.** Model independent choices as separate parts that combine.
 **Violation.** Classes, methods or cases exist for combinations of two or more independent choices, so one new option adds several units. Show the grid, for example names of the form `<Format><Channel>Report`.
 **Not a violation.** Combinations with truly different behaviour. A fixed grid of two by two or smaller. Types produced by a generator.
-**Fix.** Tease Apart Inheritance; Replace Inheritance with Delegation, one object per choice.
+**Fix.** Tease Apart Inheritance; Replace Superclass with Delegate, one object per choice.
 **Example.**
 ```text
 # bad
@@ -224,7 +170,7 @@ Ticket(format: Format, channel: Channel)
 **Rule.** Do not require a new subclass in one hierarchy for each new subclass in another.
 **Violation.** Two hierarchies match one to one, often with the same prefixes, and each pair must be created together. List at least two pairs.
 **Not a violation.** Subtypes in the second hierarchy that several of the first can share. Pairs forced by a framework, or by a boundary such as entity and transfer object. A test class for each class.
-**Fix.** Let one hierarchy refer to the other, then Move Method and Move Field until one can be removed.
+**Fix.** Let one hierarchy refer to the other, then Move Function and Move Field until one can be removed.
 **Example.**
 ```text
 # bad
@@ -234,13 +180,13 @@ HotelBooking.check(), FlightBooking.check(), CarBooking.check()
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Jerzyk, [Parallel Inheritance Hierarchies](https://github.com/Luzkan/smells/blob/main/content/smells/parallel-inheritance-hierarchies.md).
+**Source.** Jerzyk, [Parallel Inheritance Hierarchies](https://github.com/Luzkan/smells/blob/main/content/smells/parallel-inheritance-hierarchies.md). M. Fowler, [Beck Design Rules](https://martinfowler.com/bliki/BeckDesignRules.html), on parallel hierarchies as hidden duplication.
 
 ### S14 Special Case and repeated Null Check
 **Rule.** Handle an absent or special value in one place, not in every caller.
-**Violation.** The same test for null, a missing record or one named exception ("if customer is the walk-in customer") is followed by the same default action at two or more sites. Quote two.
+**Violation.** The same test for null, a missing record or one named exception ("if customer is the walk-in customer") is followed by the same default action at two or more sites. Quote two. Or a flag such as `has_selection` exists only to say that a range, list or text is empty, and callers test it before the normal steps.
 **Not a violation.** One check, or a check where the value enters the system. Different responses in different callers. An optional type that forces callers to decide. A recursive function's base case.
-**Fix.** Introduce Special Case (Null Object); Introduce Optional; Consolidate Conditional Expression.
+**Fix.** Represent "nothing" as an ordinary empty value that the normal code handles; Introduce Special Case (Null Object); return an optional type; Consolidate Conditional Expression.
 **Example.**
 ```python
 # bad (in three screens)
@@ -250,15 +196,15 @@ class WalkIn(Guest): name = "Walk-in"
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Jerzyk, [Null Check](https://github.com/Luzkan/smells/blob/main/content/smells/null-check.md) and [Special Case](https://github.com/Luzkan/smells/blob/main/content/smells/special-case.md), after Wake.
+**Source.** Jerzyk, [Null Check](https://github.com/Luzkan/smells/blob/main/content/smells/null-check.md) and [Special Case](https://github.com/Luzkan/smells/blob/main/content/smells/special-case.md), after Wake. J. Ousterhout, [A Philosophy of Software Design, extract](https://web.stanford.edu/~ouster/cgi-bin/aposd2ndEdExtract.pdf), 6.8.
 
 ## D. Missing types
 
 ### S15 Primitive Obsession
 **Rule.** Give a domain concept its own type when it has a format, a unit, a range or behaviour.
-**Violation.** A string, number or map stands for such a concept and at least one of these shows: its rule is checked or parsed in more than one place; two values of different meaning can be swapped because they share a primitive type; a string holds one of a fixed set of values; a decision state is free text. In a design: `status: string` with its values described in prose, or money as a bare number beside a separate currency.
-**Not a violation.** Free text, counts, flags and names with no rule. A primitive at the outer edge that is converted at once. A single local use. Wrapping every field for its own sake: S30 applies to a wrapper that adds nothing.
-**Fix.** Replace Primitive with Object (Replace Data Value with Object); Replace Type Code with Class, usually an enum.
+**Violation.** A string, number or map stands for such a concept and at least one of these shows: its rule is checked or parsed in more than one place; two values of different meaning can be swapped because they share a primitive type; a string holds one of a fixed set of values; a decision state is free text; a map is read and written with fixed literal keys (`person["last_name"]`) in more than one function, and no type lists them. In a design: `status: string` with its values described in prose, or money as a bare number beside a separate currency.
+**Not a violation.** Free text, counts, flags and names with no rule. A primitive at the outer edge that is converted at once. A single local use. Wrapping every field for its own sake: O28 applies to a wrapper that adds nothing. A map whose keys are data, such as counts by word or prices by product code.
+**Fix.** Replace Primitive with Object; for a fixed set of values, usually an enum.
 **Example.**
 ```python
 # bad
@@ -268,11 +214,11 @@ class Approval(Enum): PENDING = 1; APPROVED = 2; REJECTED = 3
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Jerzyk, [Primitive Obsession](https://github.com/Luzkan/smells/blob/main/content/smells/primitive-obsession.md), citing Mäntylä, Fowler and Kerievsky.
+**Source.** Jerzyk, [Primitive Obsession](https://github.com/Luzkan/smells/blob/main/content/smells/primitive-obsession.md), citing Mäntylä, Fowler and Kerievsky. M. Fowler, [To Be Explicit](https://martinfowler.com/ieeeSoftware/explicit.pdf).
 
 ### S16 Data Clumps
 **Rule.** Make one object of values that always travel together.
-**Violation.** The same group of 3 or more values appears together in 3 or more signatures, classes or records. The count is this file's; the sources only say "often together". Two values are enough when neither means anything alone, such as amount and currency. List the places.
+**Violation.** The same group of 3 or more values appears together in 3 or more signatures, classes or records. Two values are enough when they are parts of one thing, such as start and end, amount and currency, or x and y. Fowler speaks of two or three values; the count of 3 places is this file's. List the places.
 **Not a violation.** Values that meet in one signature only; its length belongs to the clean-code rules. Values that vary independently. A flat wire or table format that mirrors an outside contract.
 **Fix.** Extract Class; Introduce Parameter Object; Preserve Whole Object. Then look for behaviour to move in.
 **Example.**
@@ -286,12 +232,12 @@ def reserve(room, stay: Stay): ...
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Jerzyk, [Data Clump](https://github.com/Luzkan/smells/blob/main/content/smells/data-clump.md), citing Wake; PMD, [TooManyFields](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/resources/META-INF/pmd/category/java/design.xml), which gives city, state and zip as its example.
+**Source.** Jerzyk, [Data Clump](https://github.com/Luzkan/smells/blob/main/content/smells/data-clump.md), citing Wake; PMD, [TooManyFields](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/resources/META-INF/pmd/category/java/design.xml), which gives city, state and zip as its example. M. Fowler, [Data Clump](https://martinfowler.com/bliki/DataClump.html).
 
 ### S17 Temporary Field
 **Rule.** Keep only fields that hold meaning for the object's whole life.
-**Violation.** A field is set or valid only during one operation or in some states, and is empty otherwise. In code: every method that uses the field assigns it before reading it (Sonar S1450, PMD SingularField). In a design: attributes marked "only when status is X", "only used by Y".
-**Not a violation.** A cache with stated invalidation. An optional attribute of the real thing, such as a middle name or a return date. Fields filled by a framework at start-up.
+**Violation.** A field is valid only in some states of the object and is empty otherwise. In code also: every method that uses the field assigns it before reading it (Sonar S1450, PMD SingularField). In a design: attributes marked "only when status is X", "only used by Y".
+**Not a violation.** A field that one method sets only for the next method of the same call: that is C5. A cache with stated invalidation. An optional attribute of the real thing, such as a middle name or a return date. Fields filled by a framework at start-up.
 **Fix.** Replace the field with a local variable; Extract Class for the fields and their algorithm; one type per state; Introduce Special Case.
 **Example.**
 ```python
@@ -309,7 +255,7 @@ class Booking: cancellation: Cancellation | None
 ### S18 Mutable Data
 **Rule.** Limit who can change a value and how; make value-like objects immutable.
 **Violation.** One of these: public setters let callers skip a rule the object should keep; a shared object is changed by code that did not create it; a value type (date range, money, address) can be changed after creation; a field that should be fixed at creation, such as an id or author, can be reassigned.
-**Not a violation.** Local variables. A builder. An entity that changes only through its own named operations. Measured performance needs that are written down. Mutable fields the language or mapper requires but outside code does not touch.
+**Not a violation.** An object whose rules live outside it, so that outside code changes its state: that is O21. Local variables. A builder. An entity that changes only through its own named operations. Measured performance needs that are written down. Mutable fields the language or mapper requires but outside code does not touch.
 **Fix.** Remove Setting Method; Change Reference to Value; Encapsulate Variable; Separate Query from Modifier.
 **Example.**
 ```python
@@ -320,12 +266,12 @@ booking.change_stay(stay.until(new_date))   # Stay is frozen
 ```
 **Applies to.** both
 **Severity.** high
-**Source.** Jerzyk, [Mutable Data](https://github.com/Luzkan/smells/blob/main/content/smells/mutable-data.md), after Fowler 2018.
+**Source.** Jerzyk, [Mutable Data](https://github.com/Luzkan/smells/blob/main/content/smells/mutable-data.md), after Fowler 2018. M. Fowler, [Aliasing Bug](https://martinfowler.com/bliki/AliasingBug.html), on shared values.
 
 ### S19 Stored Derived Value
 **Rule.** Compute a value that follows from other stored values; do not store it as a second truth.
 **Violation.** A mutable field can be calculated from other fields of the same model, and code must keep the two in step. Name the formula and the field. In a design: `total` beside `lines`, `is_overdue` beside `due_date`, `count` beside a list.
-**Not a violation.** A value frozen on purpose as a record of a moment, such as the price at time of sale. A cache or read model that says how it is refreshed. A derived value on an immutable object, computed once at creation.
+**Not a violation.** A value frozen on purpose as a record of a moment, such as the price at time of sale. A cache or read model that says how it is refreshed. A derived value on an immutable object, computed once at creation. A running total or cached result kept for a stated cost, when its sources can be changed only through operations of the same object that also update it or mark it out of date.
 **Fix.** Replace Derived Variable with Query.
 **Example.**
 ```python
@@ -337,7 +283,7 @@ class Order:
 ```
 **Applies to.** both
 **Severity.** high
-**Source.** Fowler's refactoring, listed as a fix for [Mutable Data](https://github.com/Luzkan/smells/blob/main/content/smells/mutable-data.md) in Jerzyk's catalogue.
+**Source.** Fowler's refactoring, listed as a fix for [Mutable Data](https://github.com/Luzkan/smells/blob/main/content/smells/mutable-data.md) in Jerzyk's catalogue. R. Nystrom, *Game Programming Patterns*, [Dirty Flag](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/dirty-flag.markdown).
 
 ### S20 Global Data
 **Rule.** Do not keep changeable state where any code can reach it.
@@ -354,13 +300,13 @@ def borrow(book, member): book.lend_to(member)
 ```
 **Applies to.** both
 **Severity.** high
-**Source.** Jerzyk, [Global Data](https://github.com/Luzkan/smells/blob/main/content/smells/global-data.md); Pylint, [W0603](https://github.com/pylint-dev/pylint/blob/main/doc/user_guide/checkers/features.rst); PMD, [MutableStaticState](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/resources/META-INF/pmd/category/java/design.xml); SonarJava, [S1444](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1444.html).
+**Source.** Jerzyk, [Global Data](https://github.com/Luzkan/smells/blob/main/content/smells/global-data.md); Pylint, [W0603](https://github.com/pylint-dev/pylint/blob/main/doc/user_guide/checkers/features.rst); PMD, [MutableStaticState](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/resources/META-INF/pmd/category/java/design.xml); SonarJava, [S1444](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1444.html). R. Nystrom, *Game Programming Patterns*, [Singleton](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/singleton.markdown).
 
 ### S21 Hidden Dependencies
 **Rule.** Show in the constructor or signature everything a class or function needs from outside.
 **Violation.** A body fetches a collaborator by itself: from a global, a service locator, a singleton, the environment, the clock, or by constructing a database or network client. The caller cannot tell from the signature. In a design: steps mention a collaborator or outside fact that the interface does not.
 **Not a violation.** The start-up code that builds and wires objects. Creating plain values or collections. Pure library functions. A default argument that the caller can replace.
-**Fix.** Inject Dependencies: Parameterize Constructor or Add Parameter.
+**Fix.** Inject Dependencies: Parameterize Constructor or Change Function Declaration.
 **Example.**
 ```python
 # bad
@@ -372,38 +318,61 @@ def is_overdue(self, today): return today > self.due
 **Severity.** medium
 **Source.** Jerzyk, [Hidden Dependencies](https://github.com/Luzkan/smells/blob/main/content/smells/hidden-dependencies.md), after S. Smith and Yu and Rajlich.
 
-### S22 Indecent Exposure (Deficient Encapsulation)
-**Rule.** Make public only what callers need, and never hand out a changeable internal.
-**Violation.** One of these: a mutable public field (Designite reports from the first public field); a getter returns the live internal list or map, or a constructor stores the caller's (Sonar S2384); a public method that only the class itself uses.
-**Not a violation.** Read-only fields of an immutable record. Returning a copy or read-only view. Python attributes no outside code writes to. Members needed by a framework or a stated extension point. A design that does not mark visibility at all; do not guess.
-**Fix.** Encapsulate Field (Variable); Encapsulate Collection; Hide Method.
+### S22 Indecent Exposure (needlessly public methods)
+**Rule.** Make public only the methods that callers need.
+**Violation.** A public method that only the class itself uses. Quote the method and the calls to it.
+**Not a violation.** Members needed by a framework or a stated extension point. A design that does not mark visibility at all; do not guess. Open fields are O13, and a changeable part handed out is O14.
+**Fix.** Hide Method.
 **Example.**
 ```python
 # bad
-order.lines.append(line)      # skips the "order is closed" check
+class Fine:
+    def amount(self): return self.days_late() * DAILY_FINE
+    def days_late(self): ...      # called only by amount
 # good
-order.add_line(line)          # order.lines returns a tuple
+class Fine:
+    def amount(self): return self._days_late() * DAILY_FINE
+    def _days_late(self): ...
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Jerzyk, [Indecent Exposure](https://github.com/Luzkan/smells/blob/main/content/smells/indecent-exposure.md), after Kerievsky; [DesigniteJava](https://github.com/tushartushar/DesigniteJava/blob/master/src/Designite/smells/designSmells/EncapsulationSmellDetector.java); SonarJava, [S2384](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S2384.html).
+**Source.** Jerzyk, [Indecent Exposure](https://github.com/Luzkan/smells/blob/main/content/smells/indecent-exposure.md), after Kerievsky.
 
 ### S23 Required Setup or Teardown (order of calls)
-**Rule.** Make an object usable once created, and make it clean up after itself.
-**Violation.** Callers must call `init`, `set_x`, `open` or `validate` before the real method, or `close` after it, and nothing enforces it. Several callers repeating the same lines is the usual sign. In a design: "must be called after", "caller must first", with no type or check behind it.
-**Not a violation.** A context manager, `using` or `try-with-resources` form. A step that returns the object needed by the next step. A wrong order that is refused with a clear error. A framework's life-cycle methods.
-**Fix.** Replace Constructor with Factory Method; move the set-up inside; return a new type from the first step.
+**Rule.** Do not leave callers to remember an order of calls or a clean-up.
+**Violation.** Callers must make one call before another, or `close` after use, and nothing enforces it. Several callers repeating the same lines is the usual sign. In a design: "must be called after", "caller must first", with no type or check behind it.
+**Not a violation.** A context manager, `using` or `try-with-resources` form. A step that returns the object needed by the next step. A wrong order that is refused with a clear error. A framework's life-cycle methods. An object that is not yet valid after its creation: that is O18.
+**Fix.** Move the set-up inside; return a new type from the first step; offer a form that closes by itself.
 **Example.**
 ```python
 # bad
-r = Reservation(); r.set_room(room); r.check(); r.save()
+export = catalogue.open_export(); export.write(books)
+export.close()                    # each caller must remember this
 # good
-r = Reservation.make(room, stay)   # checked on creation
-store.save(r)
+with catalogue.export() as export: export.write(books)
 ```
 **Applies to.** both
 **Severity.** high
 **Source.** Jerzyk, [Required Setup or Teardown Code](https://github.com/Luzkan/smells/blob/main/content/smells/required-setup-or-teardown-code.md), after S. Smith.
+
+### S35 Listener never removed (lapsed listener)
+**Rule.** An object that subscribes to a longer-lived one must be unsubscribed when its own life ends.
+**Violation.** A screen, session, request or other short-lived object registers a listener, observer or callback on an object that outlives it, and no code or described step removes it. Quote the registration and say what ends the listener's life.
+**Not a violation.** A listener that lives as long as what it listens to, or as long as the program. A registration made once in the composition root. A weak reference, or a framework that removes the listener with the component. A one-shot listener.
+**Fix.** Unsubscribe in the matching end step (`close`, `unmount`, the function that the effect returns), or have the subscription return an object that a scope closes.
+**Example.**
+```python
+# bad
+class SeatMap:
+    def open(self): booking.on_change(self.redraw)      # each opening adds one more
+# good
+class SeatMap:
+    def open(self):  self.sub = booking.on_change(self.redraw)
+    def close(self): self.sub.cancel()
+```
+**Applies to.** both
+**Severity.** medium
+**Source.** R. Nystrom, Game Programming Patterns, [Observer](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/observer.markdown), "Remaining Problems": garbage collection does not help, because the subject still holds the listener.
 
 ## F. Coupling between classes
 
@@ -411,7 +380,7 @@ store.save(r)
 **Rule.** Ask your direct collaborator for the result. Do not walk through it to reach strangers.
 **Violation.** Code moves through 2 or more intermediate objects to reach data or behaviour, as in `a.b.c.d()` or the same path split over temporary variables, so it depends on each link. PMD's strict default allows one getter call on an untrusted value, and PMD itself warns that this gives many false alarms; this file asks for two.
 **Not a violation.** Fluent builders, streams and query pipelines, where each call returns the same kind of thing. Collection access. Module paths. Walking a plain data tree such as parsed JSON or a syntax tree. A chain in code whose job is to map that structure.
-**Fix.** Hide Delegate; or Extract Method and Move Method, so the work sits near the data.
+**Fix.** Hide Delegate; or Extract Function and Move Function, so the work sits near the data.
 **Example.**
 ```python
 # bad
@@ -423,46 +392,33 @@ city = order.delivery_city()
 **Severity.** medium
 **Source.** Jerzyk, [Message Chain](https://github.com/Luzkan/smells/blob/main/content/smells/message-chain.md); PMD, [LawOfDemeter](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/resources/META-INF/pmd/category/java/design.xml).
 
-### S25 Middle Man
-**Rule.** Remove a class that mostly passes calls on.
-**Violation.** Half or more of its public methods only forward to one other object with the same arguments (Fowler's "half", as reported in the catalogue), and the class adds no check, translation, choice or protection. In a design: a service whose operations mirror the store's one for one.
-**Not a violation.** Proxy, Decorator, Adapter and Facade that add access control, caching, translation or a simpler view. A layer boundary the design states and uses. One or two delegating methods added to avoid a chain.
-**Fix.** Remove Middle Man; Inline Method; Inline Class.
-**Example.**
-```python
-# bad
-class BookService:
-    def get(self, id): return self.store.get(id)
-    def save(self, b): return self.store.save(b)
-# good: callers use BookStore
-```
-**Applies to.** both
-**Severity.** low
-**Source.** Jerzyk, [Middle Man](https://github.com/Luzkan/smells/blob/main/content/smells/middle-man.md), citing Fowler and Mäntylä. The pattern exceptions were seen only as a search extract.
-
 ### S26 Insider Trading (Inappropriate Intimacy)
-**Rule.** Let classes deal with each other through public operations, in one direction.
-**Violation.** One class reads or writes another's private members (Pylint W0212: a leading-underscore member used outside its class or subclasses), or two classes hold references to each other and each calls the other's detail. In a design: A's steps rely on how B stores its data.
-**Not a violation.** Parts of one unit, such as a collection and its iterator, or nested classes. Tests, though they deserve a note. A two-way link needed for navigation, with one side in charge of keeping it consistent. Cycles between packages; those belong to the architecture rules.
-**Fix.** Move Method; Move Field; Hide Delegate; Change Bidirectional Association to Unidirectional.
+**Rule.** Let two classes deal with each other in one direction.
+**Violation.** Two classes hold references to each other and each calls the other's detail. Quote a call in each direction.
+**Not a violation.** Parts of one unit, such as nested classes. A two-way link needed for navigation, with one side in charge of keeping it consistent. A return link that no operation uses: that is A16. Cycles between modules: that is A15. Use of another object's private member: that is O15.
+**Fix.** Move Function; Move Field; Hide Delegate; Change Bidirectional Association to Unidirectional.
 **Example.**
 ```python
 # bad
 class Desk:
-    def give(self, shelf, id): del shelf._books[id]
+    def lend(self, id): self.shelf.take_out(id)
+class Shelf:
+    def take_out(self, id): ...; self.desk.add_to_count(1)
 # good
 class Desk:
-    def give(self, shelf, id): shelf.remove(id)
+    def lend(self, id): self.shelf.take_out(id); self.count += 1
+class Shelf:
+    def take_out(self, id): ...    # does not know the desk
 ```
 **Applies to.** both
 **Severity.** high
-**Source.** Jerzyk, [Insider Trading](https://github.com/Luzkan/smells/blob/main/content/smells/insider-trading.md); Pylint, [W0212](https://github.com/pylint-dev/pylint/blob/main/doc/user_guide/checkers/features.rst).
+**Source.** Jerzyk, [Insider Trading](https://github.com/Luzkan/smells/blob/main/content/smells/insider-trading.md).
 
 ### S27 Tramp Data
 **Rule.** Do not route a value through units that have no use for it.
 **Violation.** A parameter goes through 2 or more functions or objects in a row that only pass it on. The count is this file's. Name the path from origin to use.
 **Not a violation.** One pass-through. A request context, cancellation token or transaction handle passed on by convention. Constructor injection at start-up. A parameter an interface requires and some implementations use.
-**Fix.** Move Method so the user of the value gets it directly; Preserve Whole Object; give the value to the object that needs it when it is built. Do not replace it with a global (S20).
+**Fix.** Move Function so the user of the value gets it directly; Preserve Whole Object; give the value to the object that needs it when it is built. Do not replace it with a global (S20).
 **Example.**
 ```python
 # bad
@@ -476,42 +432,24 @@ checkout(cart, printer)       # printer was created with its locale
 
 ## G. Inheritance
 
-### S28 Refused Bequest (Broken or Rebellious Hierarchy)
-**Rule.** Inherit only when the subclass supports everything its parent promises.
-**Violation.** A subclass overrides an inherited operation with an empty body or only an error (the Designite test), demands more arguments than the parent (Sonar S2638), or extends a class only to borrow helper code. In a design: "X is a Y, except it cannot ...".
-**Not a violation.** Implementing an abstract method. An empty override of an optional hook the parent documents. An abstract base raising "not implemented" in its own method. Leaving some inherited code unused while still honouring the interface: Fowler treats this as weak.
-**Fix.** Replace Subclass or Superclass with Delegate; Push Down Method; Push Down Field; split the interface.
+### S34 Subclasses that differ only in data
+**Rule.** Kinds that differ only in fixed values are data. Make them records of one type, not subclasses.
+**Violation.** Three or more subclasses of one parent add no operation and override nothing except to return or pass a different constant. Quote two of them. In a design: a list of subtypes whose descriptions differ only in numbers, texts or names.
+**Not a violation.** A subclass whose overriding method runs different steps. Subclasses that a framework requires, such as exception types that callers catch by name. A small closed set that code matches by type.
+**Fix.** Replace Subclass with Fields: one class for the thing, one record for its kind, and the thing holds a reference to its kind.
 **Example.**
 ```python
 # bad
-class ReferenceBook(LendableBook):
-    def lend(self, m): raise NotSupported()
+class StandardRoom(Room): rate = 80;  beds = 2
+class FamilyRoom(Room):   rate = 120; beds = 4
+class DormRoom(Room):     rate = 25;  beds = 8
 # good
-class Book: ...
-class LendableBook(Book): def lend(self, m): ...
-class ReferenceBook(Book): ...
-```
-**Applies to.** both
-**Severity.** high
-**Source.** Jerzyk, [Refused Bequest](https://github.com/Luzkan/smells/blob/main/content/smells/refused-bequest.md), citing Fowler and Mäntylä; [DesigniteJava](https://github.com/tushartushar/DesigniteJava/blob/master/src/Designite/smells/designSmells/HierarchySmellDetector.java); Sonar, [S2638](https://github.com/SonarSource/sonar-python/blob/master/python-checks/src/main/resources/org/sonar/l10n/py/rules/python/S2638.html).
-
-### S29 Base Class Depends on Subclass, and Deep Hierarchy
-**Rule.** Keep a parent ignorant of its children, and keep the tree shallow.
-**Violation.** The parent names, imports, constructs or tests for one of its subclasses. Or the project's own ancestors form a deep chain: more than 5 levels (SonarJava S110), more than 6 (Designite), more than 7 (Pylint). Use 5 here.
-**Not a violation.** A closed set of variants declared together with the parent (sealed types). A factory in a separate place. Ancestors that come from a framework or the standard library. Calling an abstract method that children fill in.
-**Fix.** Replace Conditional with Polymorphism; move creation to a factory; Collapse Hierarchy; Replace Superclass with Delegate.
-**Example.**
-```python
-# bad
-class Payment:
-    def fee(self): return 2 if isinstance(self, CardPayment) else 0
-# good
-class Payment: def fee(self): return 0
-class CardPayment(Payment): def fee(self): return 2
+class RoomKind: name; rate; beds          # rows in a table or settings
+class Room:     number; kind: RoomKind
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Jerzyk, [Base Class depends on Subclass](https://github.com/Luzkan/smells/blob/main/content/smells/base-class-depends-on-subclass.md), after R. Martin; SonarJava, [S110](https://github.com/SonarSource/sonar-java/blob/master/java-checks/src/main/java/org/sonar/java/checks/DepthOfInheritanceTreeCheck.java); Pylint, [design checker](https://github.com/pylint-dev/pylint/blob/main/pylint/checkers/design_analysis.py); [Designite thresholds](https://github.com/tushartushar/DesigniteJava/blob/master/src/Designite/smells/ThresholdsDTO.java).
+**Source.** R. Nystrom, Game Programming Patterns, [Type Object](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/type-object.markdown) (also on its limit: behaviour is harder to express as data) and [Subclass Sandbox](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/subclass-sandbox.markdown).
 
 ## H. More structure than needed
 
@@ -533,20 +471,20 @@ book.title
 **Source.** Jerzyk, [Lazy Element](https://github.com/Luzkan/smells/blob/main/content/smells/lazy-element.md); Pylint, [R0903](https://github.com/pylint-dev/pylint/blob/main/doc/user_guide/checkers/features.rst).
 
 ### S31 Speculative Generality
-**Rule.** Add an extension point, parameter or abstraction when a present need uses it.
-**Violation.** One of these: an interface or abstract class with one implementation and no stated second; a parameter, option or hook that every known caller leaves at the same value; a class used only by tests; wording such as "in future", "might" or "to allow for" with no requirement behind it.
-**Not a violation.** A single-implementation interface that separates the core from an outside system, or that has a test double in real use. Published frameworks and libraries whose users need the hook. A stated, dated requirement. Something not visible in the part you were given; ask, do not report.
-**Fix.** Collapse Hierarchy; Inline Class; Inline Function; Remove Parameter (Change Function Declaration); Remove Dead Code.
+**Rule.** Add an option, parameter, hook or feature only when a present need uses it.
+**Violation.** One of these: a parameter, option or hook that every known caller leaves at the same value; a class used only by tests; code or structure whose only stated purpose is a later feature ("in future", "might", "to allow for", "will be needed in version 2").
+**Not a violation.** Published frameworks and libraries whose users need the hook. A requirement that the present piece of work must meet. A choice made with the future in mind that adds no complexity today, such as error messages kept in one lookup table. Refactoring and tests, which make later change cheaper. Something not visible in the part you were given; ask, do not report. An interface, base class or plug-in point with one user or implementation: that is O29.
+**Fix.** Change Function Declaration, to remove the parameter; Inline Function; Inline Class; Remove Dead Code.
 **Example.**
 ```python
 # bad
-class AbstractFineStrategyFactory(ABC): ...   # one subclass, one product
+def fine(days_late, currency="EUR", rounding=None): ...   # no caller passes either
 # good
 def fine(days_late): return days_late * DAILY_FINE
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Jerzyk, [Speculative Generality](https://github.com/Luzkan/smells/blob/main/content/smells/speculative-generality.md). The framework and test-only notes were seen only as search extracts.
+**Source.** Jerzyk, [Speculative Generality](https://github.com/Luzkan/smells/blob/main/content/smells/speculative-generality.md). The framework and test-only notes were seen only as search extracts. M. Fowler, [Yagni](https://martinfowler.com/bliki/Yagni.html).
 
 ### S32 The Wrong Abstraction
 **Rule.** Undo shared code that needs a condition for each caller.
@@ -563,7 +501,7 @@ def event_notice(m, event): ...
 ```
 **Applies to.** both
 **Severity.** medium
-**Source.** Sandi Metz, "The Wrong Abstraction", sandimetz.com; seen only as a search extract, as the site could not be opened.
+**Source.** Sandi Metz, "The Wrong Abstraction", sandimetz.com; seen only as a search extract, as the site could not be opened. *97 Things Every Programmer Should Know*, [Beware the Share](https://raw.githubusercontent.com/97-things/97-things-every-programmer-should-know/master/en/thing_07/README.md), on code that is alike by accident.
 
 ### S33 Dead Code
 **Rule.** Delete what nothing uses.
@@ -585,12 +523,10 @@ def renew(loan): return loan.extend()
 
 ## Where the sources disagree
 
-- **Is a data class wrong in itself?** Fowler's Getter Eradicator page calls a class of only fields and accessors almost always a sign of trouble (search extract). Jerzyk argues that immutable records and transfer objects are sound and the fault is behaviour kept elsewhere. Taken here: S2 needs both the bare data and the misplaced behaviour.
-- **Tell, Don't Ask.** Some use it to ban getters. Fowler says he does not follow it as a rule, because objects may well work together by giving information; he prefers keeping data and behaviour together (search extract). Taken here: reading a value is fine, deciding for its owner is not (S1, S2).
 - **Is every copy bad?** The *Refactoring* tradition ranks duplication among the worst smells. Juergens and others found that inconsistent changes to copies are frequent and cause faults. Kapser and Godfrey found many copies harmless or useful, and Metz holds that a wrong abstraction costs more than a copy (all search extracts). Taken here: two statements of one rule are enough (S6); look-alikes wait for three (S5); a bad merge is itself reported (S32).
 - **Switch statements.** The 1999 smell was read as a ban. Mäntylä objected to the name, and Fowler narrowed it to Repeated Switches in 2018. Taken here: only repetition counts (S10).
-- **Message Chains against Middle Man.** Curing one creates the other. PMD ships a strict Demeter check and warns of its false alarms. A study of JHotDraw 5.1 judged at most 42 of 1215 Demeter warnings to be true (search extract). Taken here: a higher limit for chains, low severity for middle men, and no report of a delegate that removes a chain.
-- **One implementation, one interface.** *Refactoring* treats unused generality as waste; ports-and-adapters design is commonly held to accept a single-implementation interface at an outer boundary (no source opened for this). Taken here: allowed at the boundary, reported inside it (S31).
+- **Message Chains against Middle Man.** Curing one creates the other. PMD ships a strict Demeter check and warns of its false alarms. A study of JHotDraw 5.1 judged at most 42 of 1215 Demeter warnings to be true (search extract). Taken here: a higher limit for chains (S24), a finding for a pass-through part only when at least half of it forwards and it adds nothing, and no report of a delegate that removes a chain (O6).
+- **A need that is announced but not yet due.** Fowler's Yagni says to wait even when the need is certain, because the guess about its shape is often wrong and the extra code is carried meanwhile. The Open-Closed rule (A34) asks for one home for announced variants. Taken here: keep the choice in one place, but build the abstraction when the second case is being written (S31, O29).
 - **Do smells do harm?** Palomba and others (395 releases of 30 projects) found smelly classes more prone to change and faults. Sjøberg and others found that none of 12 smells raised maintenance effort once file size and number of changes were allowed for, and Refused Bequest went with less effort (both search extracts). Taken here: severity follows how much a violation spreads change or allows wrong state. It is a judgement, not a measured value.
 - **Thresholds.** Tools disagree: 20 public methods in Pylint, 35 methods in SonarJava, 10 in PMD. Taken here: a number supports a finding and never makes one alone, except where a rule says so.
 - **Do people agree on what they see?** Mäntylä and Lassenius found good agreement on simple smells such as method length and poor agreement on ones such as Feature Envy (search extract). Taken here: every report must quote its evidence.
@@ -600,16 +536,19 @@ def renew(loan): return loan.extend()
 
 ### Opened
 - M. Jerzyk, *Code Smells Catalog*, the source text of codesmells.org: [articles](https://github.com/Luzkan/smells/tree/main/content/smells) and parts of the [thesis](https://github.com/Luzkan/smells/blob/main/docs/thesis.pdf). It cites the primary book for each smell; Fowler, Beck, Mäntylä, Wake, Kerievsky, McConnell, R. Martin and S. Smith are reported here through it.
-- PMD: [Java design rules](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/resources/META-INF/pmd/category/java/design.xml), [GodClassRule](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/rule/design/GodClassRule.java), [DataClassRule](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/rule/design/DataClassRule.java), [JavaMetrics](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/metrics/JavaMetrics.java), [CPD guide](https://github.com/pmd/pmd/blob/main/docs/pages/pmd/userdocs/cpd/cpd.md). Its thresholds cite pages of Lanza and Marinescu.
-- T. Sharma, DesigniteJava: [README](https://github.com/tushartushar/DesigniteJava/blob/master/README.md), [detectors](https://github.com/tushartushar/DesigniteJava/tree/master/src/Designite/smells/designSmells), [thresholds](https://github.com/tushartushar/DesigniteJava/blob/master/src/Designite/smells/ThresholdsDTO.java).
-- SonarSource, sonar-java: rule texts [S110](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S110.html), [S1144](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1144.html), [S1192](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1192.html), [S1444](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1444.html), [S1448](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1448.html), [S1450](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1450.html), [S1820](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1820.html), [S2384](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S2384.html), and the [check sources](https://github.com/SonarSource/sonar-java/tree/master/java-checks/src/main/java/org/sonar/java/checks) for default limits.
-- SonarSource, sonar-python: [S1871](https://github.com/SonarSource/sonar-python/blob/master/python-checks/src/main/resources/org/sonar/l10n/py/rules/python/S1871.html), [S2638](https://github.com/SonarSource/sonar-python/blob/master/python-checks/src/main/resources/org/sonar/l10n/py/rules/python/S2638.html), [S4144](https://github.com/SonarSource/sonar-python/blob/master/python-checks/src/main/resources/org/sonar/l10n/py/rules/python/S4144.html).
+- PMD: [Java design rules](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/resources/META-INF/pmd/category/java/design.xml), [GodClassRule](https://github.com/pmd/pmd/blob/main/pmd-java/src/main/java/net/sourceforge/pmd/lang/java/rule/design/GodClassRule.java), [CPD guide](https://github.com/pmd/pmd/blob/main/docs/pages/pmd/userdocs/cpd/cpd.md). Its thresholds cite pages of Lanza and Marinescu.
+- SonarSource, sonar-java: rule texts [S1144](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1144.html), [S1192](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1192.html), [S1444](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1444.html), [S1448](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1448.html), [S1450](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1450.html), [S1820](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1820.html), and the [check sources](https://github.com/SonarSource/sonar-java/tree/master/java-checks/src/main/java/org/sonar/java/checks) for default limits.
+- SonarSource, sonar-python: [S1871](https://github.com/SonarSource/sonar-python/blob/master/python-checks/src/main/resources/org/sonar/l10n/py/rules/python/S1871.html), [S4144](https://github.com/SonarSource/sonar-python/blob/master/python-checks/src/main/resources/org/sonar/l10n/py/rules/python/S4144.html).
 - Pylint: [checker messages](https://github.com/pylint-dev/pylint/blob/main/doc/user_guide/checkers/features.rst), [design checker source](https://github.com/pylint-dev/pylint/blob/main/pylint/checkers/design_analysis.py), [duplicate-code note](https://github.com/pylint-dev/pylint/blob/main/doc/data/messages/d/duplicate-code/details.rst).
 - Detekt: [default configuration](https://github.com/detekt/detekt/blob/main/detekt-core/src/main/resources/default-detekt-config.yml). Opened for comparison; no rule rests on it.
+- M. Fowler: [Code Smell](https://martinfowler.com/bliki/CodeSmell.html), [Data Clump](https://martinfowler.com/bliki/DataClump.html), [Yagni](https://martinfowler.com/bliki/Yagni.html), [Beck Design Rules](https://martinfowler.com/bliki/BeckDesignRules.html), [Aliasing Bug](https://martinfowler.com/bliki/AliasingBug.html), [Avoiding Repetition](https://martinfowler.com/ieeeSoftware/repetition.pdf), [To Be Explicit](https://martinfowler.com/ieeeSoftware/explicit.pdf). The names in the "Fix" lines follow the second edition of *Refactoring*, by his [list of changes](https://martinfowler.com/articles/refactoring-2nd-changes.html); Hide Method and Change Bidirectional Association to Unidirectional are names from the first.
+- J. Ousterhout, *A Philosophy of Software Design*, 2nd ed., [author's extract](https://web.stanford.edu/~ouster/cgi-bin/aposd2ndEdExtract.pdf).
+- T. Winters, T. Manshreck and H. Wright, *Software Engineering at Google*, [ch. 15](https://abseil.io/resources/swe-book/html/ch15.html).
+- R. Nystrom, *Game Programming Patterns*: [Observer](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/observer.markdown), [Singleton](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/singleton.markdown), [Subclass Sandbox](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/subclass-sandbox.markdown), [Type Object](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/type-object.markdown), and part of [Dirty Flag](https://raw.githubusercontent.com/munificent/game-programming-patterns/master/book/dirty-flag.markdown).
+- *97 Things Every Programmer Should Know*, edited by K. Henney: [Beware the Share](https://raw.githubusercontent.com/97-things/97-things-every-programmer-should-know/master/en/thing_07/README.md), [Don't Repeat Yourself](https://raw.githubusercontent.com/97-things/97-things-every-programmer-should-know/master/en/thing_30/README.md).
 
 ### Known, not opened
 Read only as short extracts or summaries in web search results:
-- M. Fowler: [Code Smell](https://martinfowler.com/bliki/CodeSmell.html), [Tell Dont Ask](https://martinfowler.com/bliki/TellDontAsk.html), [Getter Eradicator](https://martinfowler.com/bliki/GetterEradicator.html), [Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html).
 - [Refactoring.Guru](https://refactoring.guru/refactoring/smells) and [SourceMaking](https://sourcemaking.com/refactoring/smells) smell pages.
 - S. Metz, [The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction).
 - E. Figueiredo, [lecture on detection strategies](https://homepages.dcc.ufmg.br/~figueiredo/disciplinas/lectures/detection-strategy_v01.pdf), on Lanza and Marinescu.
@@ -625,5 +564,4 @@ Books, known through the sources above:
 - J. Kerievsky, *Refactoring to Patterns*.
 - W. Wake, *Refactoring Workbook*.
 - M. Lanza and R. Marinescu, *Object-Oriented Metrics in Practice*.
-- G. Suryanarayana, G. Samarthyam and T. Sharma, *Refactoring for Software Design Smells*.
 - A. Hunt and D. Thomas, *The Pragmatic Programmer*.

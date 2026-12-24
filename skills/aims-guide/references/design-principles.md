@@ -210,7 +210,8 @@ cure it; the first two items of §0 are about exactly this.
 ## 8. Code smells (Fowler's catalogue)
 
 Each smell with its sign, its exceptions and its fix: `references/rules-code-smells.md`. The same for architecture and for
-clean code: `references/rules-clean-architecture.md`, `references/rules-clean-code.md`.
+clean code: `references/rules-clean-architecture.md`, `references/rules-clean-code.md`. For objects and levels of
+abstraction, and for security: `references/rules-objects.md`, `references/rules-security.md`.
 
 - **Bloaters** — long method, large class, long parameter list, primitive obsession, data clumps.
 - **Change-preventers** — divergent change, shotgun surgery, parallel inheritance.

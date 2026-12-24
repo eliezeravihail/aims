@@ -107,8 +107,8 @@ list of things, because splitting, merging or layering the wrong objects leaves 
 
 ## The rules check — are the accepted rules kept?
 
-After the things pass, run the checkers of `references/rules-check.md`: code smells and clean architecture on a design,
-and clean code as well on code. Each works from a file of accepted rules with its sources, on a cheap model. Verify every
+After the things pass, run the checkers of `references/rules-check.md`: objects and levels, architecture, code smells
+and security on a design, and clean code as well on code. Each works from a file of accepted rules with its sources, on a cheap model. Verify every
 finding before it reaches the fix-list. If the things pass says to start again from the list of things, skip this check: it
 would polish objects that are about to go.
 

@@ -1,4 +1,4 @@
-# Rules check: do three cheap checkers find real faults?
+# Rules check: do cheap checkers find real faults?
 
 **Question.** Given a file of accepted rules, does a cheap model find real violations without many false alarms?
 
@@ -35,3 +35,27 @@ beside an everyday word (A11); a precondition visible in a short body (C28); sec
 missing optional declaration (C9).
 
 **Limits.** One run per cell, one judge, one code base.
+
+# Second round: objects and levels, security, and the corrected rules
+
+Same targets, same procedure, one run per cell. The objects and security files were new; the other three had been corrected against
+books that are open to read, and rules had moved between the files. "–" is a cell that was not run.
+
+| target | objects | security | architecture | smells | clean code |
+|---|---|---|---|---|---|
+| rejected design 1 | 3 | 5 | – | – | – |
+| rejected design 2 | 2 | – | – | – | – |
+| accepted design | 3 | 4 | 6 | – | – |
+| cargo control | 4 | 3 | 6 | – | – |
+| code base | 13 | 6 | 12 | 25 | 27 |
+
+Again read by the session that built the check. The security findings on the code and the main ones of the other checkers were
+compared with the code; the rest were judged from the report. None was plainly false. Perhaps a quarter are petty.
+
+- **New and serious.** In the code, a permission that opens by a side way, and a comparison of texts that fails when one was shortened
+  on its way (reproduced alone, not in the whole program). In the accepted design, an approval is not tied to the
+  exact act and can be used twice; text from one agent is typed into another's session with no border; a letter does not guard its
+  own states. In the control, a stated need has no operation that serves it.
+- **Still not found.** No checker said that the rejected designs were built from the wrong objects.
+- **Still reported twice or three times.** A list written in two modules, states kept as text, a failure returned as a value. The rules
+  that caught them now name one owner (S6, S15, C9 and others). This last change was not run.

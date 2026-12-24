@@ -26,12 +26,13 @@ for ref in $(grep -rhoE 'decisions/[0-9]{4}' "${SURFACES[@]}" 2>/dev/null | sort
 done
 
 # 3. Every references/X.md named in the skill/commands resolves (the references live under skills/aims-guide/).
-for r in $(grep -rhoE 'references/[a-z0-9-]+\.md' skills commands 2>/dev/null | sort -u); do
+#    Web links are removed first: a source may have a folder of the same name.
+for r in $(grep -rh '' skills commands 2>/dev/null | sed -E 's#https?://[^ )>]*##g' | grep -oE 'references/[a-z0-9-]+\.md' | sort -u); do
   [ -f "skills/aims-guide/$r" ] || bad "reference to nonexistent skills/aims-guide/$r"
 done
 
 # 4. Every commands/X.md named in a surface resolves.
-for c in $(grep -rhoE 'commands/[a-z0-9-]+\.md' "${SURFACES[@]}" 2>/dev/null | sort -u); do
+for c in $(grep -rh '' "${SURFACES[@]}" 2>/dev/null | sed -E 's#https?://[^ )>]*##g' | grep -oE 'commands/[a-z0-9-]+\.md' | sort -u); do
   [ -f "$c" ] || bad "reference to nonexistent $c"
 done
 
