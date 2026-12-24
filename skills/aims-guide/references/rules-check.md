@@ -24,6 +24,18 @@ violation, and what does not:
 4. Where sources disagree, each rules file ends with the dispute and the side taken. The owner of a project can take the
    other side; then write that in the project's root records and pass it to the checker.
 
+## The score of existing code
+
+The same rules, read backwards: not how to build, but how the thing stands. For each file add up the verified findings of the code smells and clean
+code checkers, high 3, medium 2, low 1. Report the total, the few files that carry most of it, and the rules broken most often; a number with no findings behind it is
+worth nothing.
+
+- **Compare like with like:** the same software before and after a change, or files of similar length. Longer files collect more points by
+  being longer.
+- It was tested on classes that professionals had rated: of 24 pairs of similar length it picked the harder one in 22. It says nothing about
+  the objects and their relations; for those use the object reading (`references/measurement.md`), which has not been tested against outside
+  judges.
+
 ## For the checker
 
 You are given one rules file and one target: a design document (with the problem it answers) or a code base.

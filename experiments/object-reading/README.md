@@ -29,3 +29,15 @@ method looks for. Its owner's impressions of the three designs were quick looks 
 shows yet that a design with better counts is better to work with. The denominators of
 objects and words were changed after the readings (small values are no longer counted, so that adding them cannot thin out the faults); no
 order changed.
+
+# Then: an engine designed with the level map, against the one before it
+
+The same product designed again from nothing, by the same model and procedure as the later design above, now with the level map, the two causes of a violation (`0036`)
+and `rules-objects.md`. The fixed list was written by an agent that saw only the problem. Two readings each:
+
+| design | things | objects | needs | links | words | steps |
+|---|---|---|---|---|---|---|
+| new | 1, 0 of 12 | 0, 0 | 0, 0 | 0, 0 of 32 and 45 | 0, 0 | 1, 1 of 38 |
+| before it | 2, 3 of 12 | 0, 0 | 0, 0 | 3, 3 of 25 and 38 | 2, 2 | 3, 1 of 38 |
+
+The added rules are followed. That is all it shows: the designer had the rules that the reading counts, and each design is one run.
