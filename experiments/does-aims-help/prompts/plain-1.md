@@ -1,0 +1,1 @@
+Your part: the design. Read `SPEC.md` and design the program in the way you think best for the goal. Do not implement anything. Write the design to `DESIGN.md`, so that a capable engineer can build from it.

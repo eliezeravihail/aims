@@ -1,0 +1,1 @@
+Read `rules/rules-code-smells.md` and `rules/rules-clean-code.md` whole. Then go through the rules over the whole program in `code/`, and record every place where it breaks one, unless "Not a violation" fits. One cause is one finding; when a cause shows in many places it is still one finding. Take the severity from the rule. If you cannot quote the evidence there is no finding.

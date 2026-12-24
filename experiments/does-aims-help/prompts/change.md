@@ -1,0 +1,1 @@
+You have never seen the program in this directory. `SPEC.md` is the next stage of what it has to do. Change the program so that it does this as well; what it did before must keep working, unless `SPEC.md` says otherwise. The program must work.

@@ -1,0 +1,1 @@
+Your part: building. Implement `SPEC.md` according to `DESIGN.md`. `method/design-principles.md` and `method/rules-objects.md` are the standard the design was made by. Where the design turns out to be wrong, correct it in `DESIGN.md` too. Write the tests the program deserves. It must work.
