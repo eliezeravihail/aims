@@ -11,7 +11,8 @@ unless it names another owner.
 ## A. Levels of abstraction
 
 A level is a set of parts that solves its share of the problem in one vocabulary and offers the result to the level above. To find
-the levels, list the parts and who calls whom; a part that calls another for a service is above it.
+the levels, list the parts and who calls whom; a part that calls another for a service is above it. If the design comes with a map of
+its levels, start from that map and check it against the declarations.
 
 **The reading test, used by O1 to O9.** Go top-down, one level at a time. (1) Write one or two sentences that say what the level does,
 using only the document's or the code's own names. (2) List the nouns and verbs of its public operations, parameters, results and

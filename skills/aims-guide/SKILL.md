@@ -170,7 +170,9 @@ the root records for system context — never by reading the whole project.
 **The plan report (stepped `plan`).** Present a short executive summary for a technical manager, compiled
 from the records this round produced: the objective and why now, the dependencies it rests on, the
 decisions and their rationale, the chosen architecture, and the exit criteria the build will be held to.
-It is a presentation, not a new file. In auto mode there is none — the records are the record.
+It is a presentation, not a new file. In auto mode there is none — the records are the record. When the final design is
+shown to the user, a picture of its level map can go with it (`assets/level_map.py MAP --picture levels.svg`, with
+`--labels` in the user's language). The picture is drawn from the finished map; it is not a step of the design.
 
 ## Operating loop
 

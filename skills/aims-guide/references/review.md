@@ -90,7 +90,9 @@ objects can own every rule once, have clean layers, and pass both of them. It al
    to the thing on the list, or to the outside system or caller it connects. If the honest sentence is "it
    handles / manages / checks …", it is **no thing**. If it is "the … of" another object and nothing more, it is a
    property of that one, listed as an object by mistake.
-4. **Place the objects in levels and list every link: down, sideways or up.** Say each one as a sentence about
+4. **Make the level map** (`design-principles.md` §0) yourself, from the declarations, and only then compare it with the
+   designer's: a link missing from theirs, or given another direction, is a finding. A design's own statement that nothing
+   points up is not evidence. Say each link as a sentence about
    the problem. Every link up, every sideways link that the object above could have made unnecessary, every link
    with no sentence, and every stop that only passes the call on is a **tangled relation**. Give the three
    counts even when nothing is wrong; a reviewer who does not count links does not notice the tangle.
