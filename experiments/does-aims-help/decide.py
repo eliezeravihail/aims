@@ -52,7 +52,7 @@ def step0(sound, again, tangled, programs):
     for measure in MEASURES:
         found = []
         average = sum(p[measure] for p in programs) / len(programs)
-        if not tangled[measure] < sound[measure]:
+        if sound[measure] - tangled[measure] < MARGIN - 1e-9:
             found.append(f"does not prefer the sound program ({sound[measure]:.2f}) to the tangled one ({tangled[measure]:.2f})")
         if not ROOM[0] <= average <= ROOM[1]:
             found.append(f"no room to differ: {average:.2f} on average")

@@ -1,7 +1,7 @@
 ---
 title: "Does aims help? The same software built with it and without it, then handed to strangers"
 date: 2026-12-24
-status: the code is written and checked without paid sessions; no paid run yet. Every paid step waits for the owner's approval.
+status: step 0 run; no measure passed (step0-results.md). The main run does not start with these measures. Every paid step waits for the owner's approval.
 ---
 
 # The question
@@ -86,7 +86,7 @@ in 39%. It can miss a moderate effect. After six tasks we look once: if no resul
 Cheap, and first. All must hold; otherwise the measure that fails is repaired or dropped before the main run, and that is reported.
 
 1. **Known answer.** An agent takes one finished program and tangles it on purpose: the same behaviour and the same answers to all recorded calls, but shared state, one large file and rules copied
-   in several places. Each of the four measures must prefer the untangled one. One that does not is not measuring what its name says.
+   in several places. Each of the four measures must prefer the untangled one, by at least 5 points (the size was added after the run). One that does not is not measuring what its name says.
 2. **Room.** On the two trial tasks the strangers get neither nearly everything right nor nearly nothing (between 15 and 90 of a hundred).
 3. **Repeats.** The strangers' work on one program done twice differs by less than 10 points.
 
@@ -97,7 +97,7 @@ by others. Step 0 replaces these with measured numbers.
 
 | | what runs | estimate |
 |---|---|---|
-| step 0 | 2 tasks in both arms, one tangled program, one repeat | about $70 |
+| step 0 | 2 tasks in both arms, one tangled program, one repeat | about $70; it cost $40 |
 | main run | 12 tasks in both arms: building about $7 a program, the strangers about $9 | about $380 |
 
 The look after six tasks can halve the main run.
