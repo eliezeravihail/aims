@@ -31,7 +31,7 @@ it hardly does (0.06 to 0.26 in the bands up to 800 lines). So the test uses 24 
   drop them after 48 classes, and changing weights on these results would spoil the test.
 
 **Limits.** Class by class, Java, older code; the experts saw one class at a time, so **objects, levels, links and architecture are not tested**. One run per
-arm. The pairs are the clear cases; most classes lie between. The projects are public and the model may know them. Four files were judged to be generated and got
+arm. The pairs are the clear cases; most classes lie between. The projects are public and the model may know them. Three files were judged to be generated and got
 no findings, one of them hard by the experts. The score adds up over a file, so a longer file gets more: compare similar sizes, or versions of the same thing.
 
 **To repeat:** download the archive, take the classes in `pairs.csv`, give them to agents under neutral names with the task files, and add up. For a change to the
