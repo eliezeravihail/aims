@@ -44,6 +44,8 @@ judgment on a short summary of the design, not on every declaration.
 
 # Limits
 
+- **The owner's verdicts are not a measure.** They later said that these were quick looks on a phone at whether things seemed messy. Every "agrees with
+  the owner" above says no more than that.
 - **The rules were written after seeing these two designs.** Finding the fault here is the least they should do; it does not
   show that they find it in a design nobody had seen.
 - One product, one control and one model. Reviewers may recognise the control's textbook origin.

@@ -14,8 +14,8 @@ that go wrong. Two separate readings of each design; the first row in which ever
 decides. The form remains for the review of one design, and for a comparison no row decides.
 
 **Why.** Each count can be pointed at, so two readers can agree and a third can check. The order is that of the harm: neither few links nor
-complete behaviour makes up for objects that are not real. It was tried on designs whose owner had already judged them
-([`experiments/object-reading/`](../experiments/object-reading/README.md)).
+complete behaviour makes up for objects that are not real. So far it is shown to be repeatable, not to be right
+([`experiments/object-reading/`](../experiments/object-reading/README.md)): no judgment from outside aims has been compared with it.
 
 **Rejected.** *A weighted grade* — it lets many small virtues cover one deep fault, and the weights would be invented. *Counting links or
 objects alone* — a rejected design of layered operations had the fewest broken links of all.
