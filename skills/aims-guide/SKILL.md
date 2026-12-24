@@ -294,6 +294,9 @@ crosses the codebase, or is otherwise high-stakes. **Apply the lens for the obje
   the change absorbed at a seam rather than scattered, implied interactions re-traced; for a pure refactor,
   the named smell gone. Changes to existing code enter through `/aims-add-feature`.
 
+**Then check the accepted rules**: three cheap checkers, for code smells, clean architecture and clean code, each with its
+own rules file (`references/rules-check.md`). Verify each finding yourself.
+
 Measurement is one instrument: **fill the assessment form** (`references/measurement.md`). Every finding is
 reproduced or cites `file:line`. In the loop show the **fix-list** — the failed items, most severe first —
 **not the aggregate score**, so the Worker fixes content rather than a number (`decisions/0014`).

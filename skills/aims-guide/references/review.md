@@ -7,8 +7,8 @@ choice — never a verdict that forces compliance.
 **There is one measurement instrument: the assessment form** (`references/measurement.md`) — one row per
 chapter §0–§14 (its items are the sub-checks), each scored 0–10, every deduction cited. The in-loop review,
 `/aims-review`, and any comparison of designs all fill this same form; they differ only in the projection
-shown. The things, subtractive and concept-fit passes below are how you fill §0, §7 and §4 — passes *within* the form,
-not a separate measurement.
+shown. The things, subtractive and concept-fit passes below are how you fill §0, §7 and §4, and the rules check supplies
+findings for §2, §3, §5, §6, §8 and §10–§12 — passes *within* the form, not a separate measurement.
 
 ## A design gets one mandatory revise round — measure, return findings, revise
 
@@ -104,6 +104,13 @@ objects can own every rule once, have clean layers, and pass both of them. It al
 Report counts, each with its citation: missing things, objects that are no thing, tangled relations, details
 heard above their level, steps with no doer. If most objects fail, do not send back a list of repairs. The direction is to start again from the
 list of things, because splitting, merging or layering the wrong objects leaves them wrong.
+
+## The rules check — are the accepted rules kept?
+
+After the things pass, run the checkers of `references/rules-check.md`: code smells and clean architecture on a design,
+and clean code as well on code. Each works from a file of accepted rules with its sources, on a cheap model. Verify every
+finding before it reaches the fix-list. If the things pass says to start again from the list of things, skip this check: it
+would polish objects that are about to go.
 
 ## The subtractive pass (run this on every returned design)
 

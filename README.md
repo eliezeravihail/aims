@@ -61,6 +61,8 @@ What the loop does each round:
   the behavior as a constraint — never a feature ticket.
 - **Measure** the result against the criteria with a review panel (reproduced readings, never a score),
   then run a **subtractive pass** that cuts abstractions and affordances that don't pay for themselves.
+- **Check the accepted rules** with three cheap checkers: code smells, clean architecture, clean code. Each has its own
+  file of rules, collected from the known books, guides and tools with their sources.
 - **Choose again** from the evidence — the sequence is not planned up front; direction emerges as the
   build proceeds.
 

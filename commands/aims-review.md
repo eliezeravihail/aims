@@ -37,7 +37,8 @@ and run the panel roles, scaled to the change.
 
 Run the panel **inline, in this session, on the currently selected model — do NOT spawn subagents**
 (this is an explicit command; the user picked this model and is supervising). Adopt each reviewer lens
-in turn, including the opposite-disposition check when the call is a judgment/taste one.
+in turn, including the opposite-disposition check when the call is a judgment/taste one. **One exception:** the rules
+check (`references/rules-check.md`) runs as subagents on a cheap model, one per rules file; verify what they return here.
 
 In both uses, obey the core rule: **every finding is a filled sub-check carrying a reproduction (a failing
 probe / concrete input→wrong output) or a precise `file:line` citation.** Present the fix-list, not the
