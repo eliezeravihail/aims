@@ -92,7 +92,8 @@ objects can own every rule once, have clean layers, and pass both of them. It al
    property of that one, listed as an object by mistake.
 4. **Make the level map** (`design-principles.md` §0) yourself, from the declarations, and only then compare it with the
    designer's: a link missing from theirs, or given another direction, is a finding. A design's own statement that nothing
-   points up is not evidence. Say each link as a sentence about
+   points up is not evidence. For each violation say which of the two causes it has, the objects used wrongly or the levels
+   designed wrongly; the second goes back as a change of the objects, not of the link. Say each link as a sentence about
    the problem. Every link up, every sideways link that the object above could have made unnecessary, every link
    with no sentence, and every stop that only passes the call on is a **tangled relation**. Give the three
    counts even when nothing is wrong; a reviewer who does not count links does not notice the tangle.

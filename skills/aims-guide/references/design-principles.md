@@ -98,9 +98,22 @@ cure it; the first two items of §0 are about exactly this.
   3. **Direction, from the numbers alone.** To a higher number: down. The same number: sideways. To a lower number: up.
      More than one level down: a skip. A link with `outside` is counted apart, and a link to a shared word is not listed.
      No argument changes a direction; an argument only says why a link stays.
-  4. **Read the result.** Up: remove it. Sideways: the need, in one sentence, or give the work to the object above. Skip: fine
+  4. **Read the result.** Up: a violation. Sideways: a violation unless the need can be said in one sentence. Skip: fine
      unless it goes around an interface that keeps a rule. A level with nothing to say of its own, an object that fits on
      no level or on two, an object that nearly every link touches: suspect the object, not the link.
+  5. **Each violation has one of two causes. Find which before repairing.** Say what the link is needed for, in the
+     problem's words, and ask whether the need is real.
+     - **The objects are used wrongly.** The need is not real, or the levels already serve it: the object above can do the work, pass
+       the fact down or take the result back. Repair the use; the objects stay. (A payment holds its order in order to refuse too
+       large a sum. The order knows what is still owed and can refuse by itself.)
+     - **The levels are designed wrongly.** The need is real and the present objects cannot meet it without the violation. Then the
+       link is right and the design is not: change the objects. One stands on the wrong level, two are really one, one is really two, or
+       a thing is missing. (One payment settles several orders and has to name them. It was never inside an order: it
+       stands above, and holds what it paid on each.)
+
+     The sign of the second cause: remove the link and the need comes back elsewhere, as a second copy of the fact, a parameter handed
+     through objects that do not use it, or a coordinator that knows both. Do not hide a real need in this way, and do
+     not excuse the link because it is needed. After either repair, make the map again.
 
   ```
   1 the shop            Shop
@@ -116,7 +129,7 @@ cure it; the first two items of §0 are about exactly this.
   Order (2) → Refund (3)        refunds: list[Refund]      down
   Line (3) → Product (4)        product: ProductId         down
   Refund (3) → Payment (3)      payment: PaymentId         sideways: a refund gives back one payment
-  Payment (3) → Order (2)       order: OrderId             UP: the order holds its payments; drop the field
+  Payment (3) → Order (2)       order: OrderId             UP: the order can refuse by itself; drop the field
   Payment (3) → Bank (outside)  bank: Bank                 outside
   ```
 

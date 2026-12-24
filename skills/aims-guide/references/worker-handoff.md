@@ -48,7 +48,7 @@ levels: each uses what is below it, knows a peer only when there is no other way
 Work passes from level to level through the interface each offers the one above, with as little as possible inside a level.
 Each level speaks only of its own things, never of what those below it are made of. Do not start from
 the operations, the rules or the layers. Before you return, make the level map (same section) from your own declarations
-and clear what it shows. Return the list of things and the map with the design, and say for every object which
+and clear what it shows: where a link breaks the levels but is truly needed, change the objects, not the link. Return the list of things and the map with the design, and say for every object which
 thing it is, or which outside system or caller it connects.
 
 BEHAVIOR IT MUST SATISFY (a constraint on the design, not the thing to optimize)
